@@ -19,6 +19,7 @@
     .listing.read .job-title { font-weight: 400; color: #495057; }
     .listing { border-left: 3px solid transparent; }
     .listing.unread:not(.is-archived) { border-left-color: var(--bs-primary); }
+    .match-badge { font-size: 0.7rem; }
   </style>
 </head>
 <body class="bg-body-tertiary">
@@ -213,6 +214,14 @@
     function listing(job, archived, readAt) {
       const item = document.createElement("article");
       item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
+      const rating = document.createElement("div");
+      rating.className = "d-flex justify-content-end mb-2";
+      const badge = document.createElement("span");
+      const tone = job.match === "High" ? "text-bg-success" : job.match === "Medium" ? "text-bg-primary" : "text-bg-secondary";
+      badge.className = "badge match-badge " + tone;
+      badge.textContent = job.match;
+      rating.appendChild(badge);
+
       const row = document.createElement("div");
       row.className = "d-flex flex-column flex-sm-row align-items-stretch align-items-sm-start justify-content-between gap-3";
 
@@ -228,13 +237,8 @@
       title.textContent = job.title;
 
       const meta = document.createElement("div");
-      meta.className = "d-flex flex-wrap align-items-center gap-2 mb-2";
-      const pay = document.createElement("span");
-      pay.textContent = job.pay;
-      const badge = document.createElement("span");
-      badge.className = "badge " + (job.match === "Low" ? "text-bg-secondary" : "text-bg-primary");
-      badge.textContent = job.match;
-      meta.append(pay, badge);
+      meta.className = "mb-2";
+      meta.textContent = job.pay;
 
       const why = document.createElement("p");
       why.className = "mb-0 text-secondary";
@@ -255,7 +259,7 @@
       actions.append(link, iconButton(job, archived));
 
       row.append(body, actions);
-      item.appendChild(row);
+      item.append(rating, row);
       return item;
     }
 
