@@ -6,14 +6,35 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f8f9fa">
   <title>Jobs for Jess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    h1, h2, thead th {
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+    h1 {
+      font-size: clamp(2.6rem, 7vw, 3.6rem);
+      line-height: 0.95;
+    }
+    thead th { font-weight: 800; letter-spacing: -0.03em; }
+    #active-table tr.unread td { font-weight: 700; color: #212529; }
+    #active-table tr.read td { font-weight: 400; color: #6c757d; }
+    .card.unread .job-title { font-weight: 700; }
+    .card.read { color: #6c757d; }
+    .card.read .job-title { font-weight: 400; }
+    .read-stamp { font-weight: 400; }
+  </style>
 </head>
 <body class="bg-body-tertiary">
   <main class="container py-4">
-    <h1 class="h2 mb-2">Jobs for Jess</h1>
+    <h1 class="mb-2">Jobs for Jess</h1>
     <p class="text-secondary mb-4">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
 
-    <h2 class="h4 mb-3">Active</h2>
+    <h2 class="h3 mb-3">Active</h2>
     <p id="active-empty" class="text-secondary d-none">No active listings.</p>
     <div id="active-cards" class="d-lg-none"></div>
     <div id="active-table-wrap" class="d-none d-lg-block table-responsive bg-white border rounded">
@@ -25,9 +46,8 @@
             <th>Location</th>
             <th>Pay</th>
             <th>Posted</th>
-            <th>Apply</th>
             <th>Match</th>
-            <th></th>
+            <th class="visually-hidden">Actions</th>
           </tr>
         </thead>
         <tbody id="active-rows"></tbody>
@@ -35,7 +55,7 @@
     </div>
 
     <section class="mt-5 text-secondary opacity-75" id="archive">
-      <h2 class="h6 text-secondary mb-3">Archive</h2>
+      <h2 class="h5 text-secondary mb-3">Archive</h2>
       <p id="archive-empty" class="d-none">Nothing archived.</p>
       <div id="archive-cards" class="d-lg-none"></div>
       <div id="archive-table-wrap" class="d-none d-lg-block table-responsive border border-secondary rounded">
@@ -47,9 +67,8 @@
               <th>Location</th>
               <th>Pay</th>
               <th>Posted</th>
-              <th>Apply</th>
               <th>Match</th>
-              <th></th>
+              <th class="visually-hidden">Actions</th>
             </tr>
           </thead>
           <tbody id="archive-rows"></tbody>
@@ -61,9 +80,13 @@
     const MATCH_RANK = { High: 3, Medium: 2, Low: 1 };
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
     const STORE = "jobs-for-jess-archive";
+    const READ_STORE = "jobs-for-jess-read";
+    const TRASH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>';
+    const RESTORE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>';
     const jobs = [
       {
         company: "City of Delavan",
+        home: "https://ci.delavan.wi.us/",
         title: "Treasurer / Utility Billing Supervisor",
         location: "Delavan, WI",
         pay: "$77,527.98–$81,886.60 a year",
@@ -74,6 +97,7 @@
       },
       {
         company: "HUB International",
+        home: "https://www.hubinternational.com/",
         title: "Personal Lines Client Service Representative",
         location: "Delavan, WI",
         pay: "Not stated",
@@ -84,6 +108,7 @@
       },
       {
         company: "Crisis24",
+        home: "https://www.crisis24.com/",
         title: "Timekeeping and Scheduling Specialist",
         location: "Virtual; DFW Airport, TX address listed",
         pay: "$26.25–$28.85 an hour",
@@ -94,6 +119,7 @@
       },
       {
         company: "SpaceX",
+        home: "https://www.spacex.com/",
         title: "AI Tutor, Writing — Temporary",
         location: "Remote, United States",
         pay: "$35–$75 an hour",
@@ -116,6 +142,22 @@
       localStorage.setItem(STORE, JSON.stringify(choices));
     }
 
+    function loadRead() {
+      try {
+        return JSON.parse(localStorage.getItem(READ_STORE)) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function markRead(job) {
+      const read = loadRead();
+      if (read[job.apply]) return;
+      read[job.apply] = new Date().toISOString();
+      localStorage.setItem(READ_STORE, JSON.stringify(read));
+      render();
+    }
+
     function age(iso) {
       const ms = Date.now() - new Date(iso).getTime();
       const minutes = Math.floor(ms / 60000);
@@ -127,6 +169,17 @@
       if (hours < 48) return hours + (hours === 1 ? " hour ago" : " hours ago");
       const days = Math.floor(hours / 24);
       return days + (days === 1 ? " day ago" : " days ago");
+    }
+
+    function readStamp(iso) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(iso));
     }
 
     function dayKey(iso) {
@@ -163,41 +216,81 @@
       return td;
     }
 
-    function actionButton(job, archived) {
+    function companyLink(job) {
+      const link = document.createElement("a");
+      link.href = job.home;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = job.company;
+      link.className = "link-underline link-underline-opacity-50";
+      link.style.color = "inherit";
+      return link;
+    }
+
+    function readNote(readAt) {
+      if (!readAt) return null;
+      const note = document.createElement("div");
+      note.className = "read-stamp small text-secondary";
+      note.textContent = "Read " + readStamp(readAt);
+      return note;
+    }
+
+    function iconButton(job, archived) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn btn-outline-secondary";
-      button.textContent = archived ? "Restore" : "Archive";
+      button.className = "btn btn-sm btn-outline-secondary px-2";
+      button.setAttribute("aria-label", archived ? "Restore" : "Archive");
+      button.innerHTML = archived ? RESTORE_ICON : TRASH_ICON;
       button.addEventListener("click", () => setChoice(job, archived ? "restored" : "archived"));
       return button;
     }
 
-    function rowFor(job, archived) {
-      const row = document.createElement("tr");
-      [job.company, job.title, job.location, job.pay, age(job.postedAt)].forEach((text) => {
-        row.appendChild(cell(text));
-      });
-      const apply = document.createElement("td");
+    function viewJobLink(job, archived) {
       const link = document.createElement("a");
       link.href = job.apply;
-      link.textContent = "Apply";
+      link.target = "_blank";
       link.rel = "noopener";
-      link.className = archived ? "link-secondary" : "";
-      apply.appendChild(link);
-      row.appendChild(apply);
+      link.className = "btn btn-sm " + (archived ? "btn-outline-secondary" : "btn-primary");
+      link.textContent = "View job";
+      link.addEventListener("click", () => markRead(job));
+      return link;
+    }
+
+    function actions(job, archived) {
+      const wrap = document.createElement("div");
+      wrap.className = "d-flex align-items-center gap-2";
+      const link = viewJobLink(job, archived);
+      link.classList.add("flex-grow-1", "flex-lg-grow-0");
+      wrap.append(link, iconButton(job, archived));
+      return wrap;
+    }
+
+    function rowFor(job, archived, readAt) {
+      const row = document.createElement("tr");
+      row.className = readAt ? "read" : "unread";
+      const company = document.createElement("td");
+      company.appendChild(companyLink(job));
+      row.appendChild(company);
+      const title = document.createElement("td");
+      const name = document.createElement("div");
+      name.textContent = job.title;
+      title.appendChild(name);
+      const note = readNote(readAt);
+      if (note) title.appendChild(note);
+      row.appendChild(title);
+      [job.location, job.pay, age(job.postedAt)].forEach((text) => {
+        row.appendChild(cell(text));
+      });
       const match = document.createElement("td");
       const label = document.createElement("div");
-      label.className = "fw-semibold" + (archived ? "" : " text-" + (job.match === "Low" ? "warning-emphasis" : "success-emphasis"));
       label.textContent = job.match;
       const why = document.createElement("div");
-      why.className = "small";
+      why.className = "small fw-normal";
       why.textContent = job.why;
       match.append(label, why);
       row.appendChild(match);
       const action = document.createElement("td");
-      const button = actionButton(job, archived);
-      button.classList.add("btn-sm");
-      action.appendChild(button);
+      action.appendChild(actions(job, archived));
       row.appendChild(action);
       return row;
     }
@@ -214,17 +307,19 @@
       return wrap;
     }
 
-    function cardFor(job, archived) {
+    function cardFor(job, archived, readAt) {
       const card = document.createElement("article");
-      card.className = "card mb-3" + (archived ? " bg-body-tertiary border-secondary text-secondary" : "border-secondary");
+      card.className = "card mb-3 " + (readAt ? "read" : "unread") + (archived ? " bg-body-tertiary border-secondary" : " border-secondary");
       const body = document.createElement("div");
       body.className = "card-body";
       const title = document.createElement("h3");
-      title.className = "h6 mb-1";
+      title.className = "job-title h6 mb-1";
       title.textContent = job.title;
+      const note = readNote(readAt);
+      if (note) note.classList.add("mb-2");
       const company = document.createElement("div");
-      company.className = "small mb-3 text-secondary";
-      company.textContent = job.company;
+      company.className = "small mb-3";
+      company.appendChild(companyLink(job));
       const facts = document.createElement("div");
       facts.className = "row g-2 mb-3";
       facts.append(
@@ -236,22 +331,17 @@
       const why = document.createElement("p");
       why.className = "small mb-3";
       why.textContent = job.why;
-      const actions = document.createElement("div");
-      actions.className = "d-grid gap-2";
-      const link = document.createElement("a");
-      link.href = job.apply;
-      link.rel = "noopener";
-      link.className = "btn " + (archived ? "btn-outline-secondary" : "btn-primary");
-      link.textContent = "Apply";
-      actions.append(link, actionButton(job, archived));
-      body.append(title, company, facts, why, actions);
+      const buttons = actions(job, archived);
+      body.append(title, company);
+      if (note) body.appendChild(note);
+      body.append(facts, why, buttons);
       card.appendChild(body);
       return card;
     }
 
-    function showList(cardsId, tableWrapId, emptyId, items, archived) {
-      document.getElementById(cardsId).replaceChildren(...items.map((job) => cardFor(job, archived)));
-      document.getElementById(tableWrapId).querySelector("tbody").replaceChildren(...items.map((job) => rowFor(job, archived)));
+    function showList(cardsId, tableWrapId, emptyId, items, archived, read) {
+      document.getElementById(cardsId).replaceChildren(...items.map((job) => cardFor(job, archived, read[job.apply])));
+      document.getElementById(tableWrapId).querySelector("tbody").replaceChildren(...items.map((job) => rowFor(job, archived, read[job.apply])));
       const empty = items.length === 0;
       document.getElementById(cardsId).classList.toggle("d-none", empty);
       document.getElementById(cardsId).classList.toggle("d-lg-none", !empty);
@@ -262,6 +352,7 @@
 
     function render() {
       const choices = loadChoices();
+      const read = loadRead();
       const active = [];
       const archive = [];
       jobs.forEach((job) => {
@@ -271,8 +362,8 @@
       });
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
-      showList("active-cards", "active-table-wrap", "active-empty", active, false);
-      showList("archive-cards", "archive-table-wrap", "archive-empty", archive, true);
+      showList("active-cards", "active-table-wrap", "active-empty", active, false, read);
+      showList("archive-cards", "archive-table-wrap", "archive-empty", archive, true, read);
     }
 
     render();
