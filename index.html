@@ -215,7 +215,7 @@
       const item = document.createElement("article");
       item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
       const rating = document.createElement("div");
-      rating.className = "d-flex justify-content-end mb-2";
+      rating.className = "mb-2";
       const badge = document.createElement("span");
       const tone = job.match === "High" ? "text-bg-success" : job.match === "Medium" ? "text-bg-primary" : "text-bg-secondary";
       badge.className = "badge match-badge " + tone;
