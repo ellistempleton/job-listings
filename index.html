@@ -19,6 +19,36 @@
     }
     .job-title a { color: inherit; text-underline-offset: 0.15em; }
     .job-title { font-weight: 600; }
+    .company-logo {
+      width: 72px;
+      height: 40px;
+      object-fit: contain;
+      object-position: center;
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .listing {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      column-gap: 1rem;
+      row-gap: 0.15rem;
+      align-items: start;
+    }
+    .listing .eyebrow {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+      line-height: 1;
+      margin-bottom: 0;
+    }
+    .listing .listing-actions {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .listing .listing-details {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
     #active-list, #applied-list { --bs-list-group-bg: transparent; }
     #active-list {
       border-radius: 0.5rem;
@@ -257,6 +287,7 @@
       {
         company: "City of Delavan",
         home: "https://ci.delavan.wi.us/",
+        logo: "logos/delavan.png",
         title: "Treasurer / Utility Billing Supervisor",
         location: "Delavan, WI",
         pay: "$77,527.98–$81,886.60 a year",
@@ -268,6 +299,7 @@
       {
         company: "HUB International",
         home: "https://www.hubinternational.com/",
+        logo: "logos/hub.svg",
         title: "Personal Lines Client Service Representative",
         location: "Delavan, WI",
         pay: "Pay not listed",
@@ -279,6 +311,7 @@
       {
         company: "Crisis24",
         home: "https://www.crisis24.com/",
+        logo: "logos/crisis24.png",
         title: "Timekeeping and Scheduling Specialist",
         location: "Remote",
         pay: "$26.25–$28.85 an hour",
@@ -290,6 +323,7 @@
       {
         company: "SpaceX",
         home: "https://www.spacex.com/",
+        logo: "logos/spacex.png",
         title: "AI Tutor, Writing — Temporary",
         location: "Remote",
         pay: "$35–$75 an hour",
@@ -373,17 +407,23 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
+    function unit(n, singular) {
+      return n + " " + singular + (n === 1 ? "" : "s");
+    }
+
     function age(iso) {
       const ms = Date.now() - new Date(iso).getTime();
       const minutes = Math.floor(ms / 60000);
-      if (minutes < 60) {
-        const n = Math.max(minutes, 0);
-        return n + (n === 1 ? " minute ago" : " minutes ago");
+      if (minutes < 60) return unit(Math.max(minutes, 0), "minute") + " ago";
+      const hours = Math.floor(minutes / 60);
+      const leftover = minutes % 60;
+      if (hours < 24) {
+        if (hours === 0) return unit(leftover, "minute") + " ago";
+        if (leftover === 0) return unit(hours, "hour") + " ago";
+        return unit(hours, "hour") + ", " + unit(leftover, "minute") + " ago";
       }
-      const hours = Math.floor(ms / 3600000);
-      if (hours < 48) return hours + (hours === 1 ? " hour ago" : " hours ago");
       const days = Math.floor(hours / 24);
-      return days + (days === 1 ? " day ago" : " days ago");
+      return unit(days, "day") + " ago";
     }
 
     function daysSinceApplied(dateStr) {
@@ -529,10 +569,12 @@
       const item = document.createElement("article");
       item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
 
-      const row = document.createElement("div");
-      row.className = "d-flex flex-column flex-sm-row align-items-stretch align-items-sm-start justify-content-between gap-3";
+      const logo = document.createElement("img");
+      logo.className = "company-logo";
+      logo.src = job.logo;
+      logo.alt = "";
+      logo.setAttribute("aria-hidden", "true");
 
-      const body = document.createElement("div");
       const eyebrow = document.createElement("div");
       eyebrow.className = "eyebrow text-secondary mb-2";
       const label = eyebrowLabel(job, mode, readAt, appliedRecord, choice);
@@ -572,10 +614,12 @@
       fit.textContent = (FIT_LABEL[job.match] || job.match) + ": ";
       why.append(fit, document.createTextNode(job.why));
 
-      body.append(eyebrow, title, place, meta, why);
+      const details = document.createElement("div");
+      details.className = "listing-details min-w-0";
+      details.append(title, place, meta, why);
 
       const actions = document.createElement("div");
-      actions.className = "d-flex align-items-center gap-2 flex-shrink-0";
+      actions.className = "listing-actions d-flex align-items-center gap-2 flex-shrink-0";
       if (mode === "applied") {
         const resume = outlineButton("View resume", "bi bi-file-earmark-text");
         resume.classList.add("btn-view-resume");
@@ -594,8 +638,7 @@
         actions.append(apply, iconButton(job, false));
       }
 
-      row.append(body, actions);
-      item.appendChild(row);
+      item.append(eyebrow, actions, logo, details);
       return item;
     }
 
