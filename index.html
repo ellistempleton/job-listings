@@ -42,7 +42,7 @@
     }
     .listing.unread:not(.is-archived),
     .listing.read:not(.is-archived) { background-color: #fff; }
-    .eyebrow .badge { text-transform: none; letter-spacing: 0; }
+    .eyebrow .badge { text-transform: uppercase; letter-spacing: 0; }
     .read-stamp { color: #adb5bd; }
     .match-badge { font-size: 0.7rem; }
     .btn-mark-applied {
@@ -118,7 +118,7 @@
     }
     #active-list .badge {
       color: #fff !important;
-      background-color: #212529 !important;
+      background-color: #6c757d !important;
     }
     #applied,
     #applied .listing,
@@ -562,14 +562,18 @@
 
       const eyebrow = document.createElement("div");
       eyebrow.className = "eyebrow text-secondary mb-2";
-      const label = eyebrowLabel(job, mode, readAt, appliedRecord, choice);
-      if (mode === "active" && !readAt) {
-        const badge = document.createElement("span");
-        badge.className = "badge match-badge text-bg-secondary";
-        badge.textContent = label;
-        eyebrow.appendChild(badge);
+      if (mode === "active") {
+        eyebrow.append(document.createTextNode("Posted " + age(job.postedAt) + " · "));
+        if (readAt) {
+          eyebrow.append(document.createTextNode("Read on " + dateOnly(readAt)));
+        } else {
+          const badge = document.createElement("span");
+          badge.className = "badge match-badge";
+          badge.textContent = "Unread";
+          eyebrow.append(badge);
+        }
       } else {
-        eyebrow.textContent = label;
+        eyebrow.textContent = eyebrowLabel(job, mode, readAt, appliedRecord, choice);
       }
 
       const title = document.createElement("h3");
@@ -586,10 +590,6 @@
       place.className = "small mb-2 d-flex flex-wrap align-items-center gap-2";
       place.append(companyLink(job), dot(), document.createTextNode(job.location));
 
-      const posted = document.createElement("div");
-      posted.className = "small mt-2 mb-0";
-      if (mode === "active") posted.textContent = "Posted " + age(job.postedAt);
-
       const meta = document.createElement("div");
       meta.className = "mb-2";
       meta.textContent = job.pay;
@@ -602,7 +602,7 @@
 
       const details = document.createElement("div");
       details.className = "min-w-0";
-      details.append(title, place, meta, why, ...(mode === "active" ? [posted] : []));
+      details.append(title, place, meta, why);
 
       const copy = document.createElement("div");
       copy.className = "flex-grow-1 min-w-0";
