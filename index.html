@@ -40,11 +40,7 @@
       border-radius: 0.5rem;
       box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.425), 0 0 22px 6px rgba(147, 197, 253, 0.275);
     }
-    .listing.unread:not(.is-archived),
-    .listing.read:not(.is-archived) { background-color: #fff; }
-    .eyebrow .badge { text-transform: uppercase; letter-spacing: 0; }
-    .read-stamp { color: #adb5bd; }
-    .match-badge { font-size: 0.7rem; }
+    .listing:not(.is-archived) { background-color: #fff; }
     .btn-mark-applied {
       color: #3d7a56 !important;
       border-color: #9dccb0 !important;
@@ -63,9 +59,7 @@
     .btn-trash:focus {
       background-color: #e6eaee;
     }
-    .listing.is-applied,
-    .listing.is-applied.unread,
-    .listing.is-applied.read {
+    .listing.is-applied {
       background-color: #f3faf6;
       border: 1px solid #b7d7c4;
       border-radius: 0.5rem;
@@ -84,10 +78,6 @@
     }
     .listing.is-archived .job-title {
       font-weight: 600 !important;
-    }
-    .listing.is-archived .match-badge {
-      color: #6c757d !important;
-      background-color: #dee2e6 !important;
     }
     .listing.is-archived .btn {
       border-color: #ced4da;
@@ -115,10 +105,6 @@
     }
     #active-list .btn-trash {
       background-color: #f1f3f5;
-    }
-    #active-list .badge {
-      color: #fff !important;
-      background-color: #6c757d !important;
     }
     #applied,
     #applied .listing,
@@ -271,7 +257,6 @@
     const FIT_LABEL = { Hot: "Excellent fit", Medium: "Good fit", Low: "Weak fit" };
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
     const STORE = "jobs-for-jess-archive";
-    const READ_STORE = "jobs-for-jess-read";
     const APPLIED_STORE = "jobs-for-jess-applied";
     const jobs = [
       {
@@ -341,24 +326,12 @@
       localStorage.setItem(STORE, JSON.stringify(choices));
     }
 
-    function loadRead() {
-      return loadJson(READ_STORE);
-    }
-
     function loadApplied() {
       return loadJson(APPLIED_STORE);
     }
 
     function saveApplied(records) {
       localStorage.setItem(APPLIED_STORE, JSON.stringify(records));
-    }
-
-    function markRead(job) {
-      const read = loadRead();
-      if (read[job.apply]) return;
-      read[job.apply] = new Date().toISOString();
-      localStorage.setItem(READ_STORE, JSON.stringify(read));
-      render();
     }
 
     function resumeDb() {
@@ -533,26 +506,22 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById("apply-modal")).show();
     }
 
-    function eyebrowLabel(job, mode, readAt, appliedRecord, choice) {
+    function eyebrowLabel(job, mode, appliedRecord, choice) {
       if (mode === "applied" && appliedRecord) return daysSinceApplied(appliedRecord.appliedOn);
-      if (mode === "archive") {
-        const when = choice && choice.at
-          ? choice.at
-          : new Date(new Date(job.postedAt).getTime() + TWO_WEEKS).toISOString();
-        const archived = "Archived on " + dateOnly(when);
-        if (appliedRecord && appliedRecord.appliedOn) {
-          return "Applied on " + appliedOnLabel(appliedRecord.appliedOn) + " · " + archived;
-        }
-        return archived;
+      const when = choice && choice.at
+        ? choice.at
+        : new Date(new Date(job.postedAt).getTime() + TWO_WEEKS).toISOString();
+      const archived = "Archived on " + dateOnly(when);
+      if (appliedRecord && appliedRecord.appliedOn) {
+        return "Applied on " + appliedOnLabel(appliedRecord.appliedOn) + " · " + archived;
       }
-      if (readAt) return "Read on " + dateOnly(readAt);
-      return "Unread";
+      return archived;
     }
 
-    function listing(job, mode, readAt, appliedRecord, choice) {
+    function listing(job, mode, appliedRecord, choice) {
       const archived = mode === "archive";
       const item = document.createElement("article");
-      item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
+      item.className = "listing list-group-item p-4" + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
 
       const logo = document.createElement("img");
       logo.className = "company-logo";
@@ -562,19 +531,9 @@
 
       const eyebrow = document.createElement("div");
       eyebrow.className = "eyebrow text-secondary mb-2";
-      if (mode === "active") {
-        eyebrow.append(document.createTextNode("Posted " + age(job.postedAt) + " · "));
-        if (readAt) {
-          eyebrow.append(document.createTextNode("Read on " + dateOnly(readAt)));
-        } else {
-          const badge = document.createElement("span");
-          badge.className = "badge match-badge";
-          badge.textContent = "Unread";
-          eyebrow.append(badge);
-        }
-      } else {
-        eyebrow.textContent = eyebrowLabel(job, mode, readAt, appliedRecord, choice);
-      }
+      eyebrow.textContent = mode === "active"
+        ? "Posted " + age(job.postedAt)
+        : eyebrowLabel(job, mode, appliedRecord, choice);
 
       const title = document.createElement("h3");
       title.className = "job-title h5 mb-2";
@@ -583,7 +542,6 @@
       titleLink.target = "_blank";
       titleLink.rel = "noopener";
       titleLink.textContent = job.title;
-      titleLink.addEventListener("click", () => markRead(job));
       title.appendChild(titleLink);
 
       const place = document.createElement("div");
@@ -635,9 +593,9 @@
       return item;
     }
 
-    function showList(listId, emptyId, items, mode, read, appliedRecords, choices) {
+    function showList(listId, emptyId, items, mode, appliedRecords, choices) {
       const list = document.getElementById(listId);
-      list.replaceChildren(...items.map((job) => listing(job, mode, read[job.apply], appliedRecords[job.apply], choices[job.apply])));
+      list.replaceChildren(...items.map((job) => listing(job, mode, appliedRecords[job.apply], choices[job.apply])));
       if (!emptyId) return;
       const empty = items.length === 0;
       list.classList.toggle("d-none", empty);
@@ -646,7 +604,6 @@
 
     function render() {
       const choices = loadChoices();
-      const read = loadRead();
       const appliedRecords = loadApplied();
       const applied = [];
       const active = [];
@@ -662,9 +619,9 @@
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
       document.getElementById("applied").classList.toggle("d-none", applied.length === 0);
-      showList("applied-list", null, applied, "applied", read, appliedRecords, choices);
-      showList("active-list", "active-empty", active, "active", read, appliedRecords, choices);
-      showList("archive-list", "archive-empty", archive, "archive", read, appliedRecords, choices);
+      showList("applied-list", null, applied, "applied", appliedRecords, choices);
+      showList("active-list", "active-empty", active, "active", appliedRecords, choices);
+      showList("archive-list", "archive-empty", archive, "archive", appliedRecords, choices);
     }
 
     document.getElementById("apply-form").addEventListener("submit", async (event) => {
