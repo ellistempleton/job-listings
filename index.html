@@ -6,74 +6,34 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f8f9fa">
   <title>Jobs for Jess</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
-    h1, h2, thead th {
-      font-family: "Nunito", "Trebuchet MS", sans-serif;
-      font-weight: 900;
-      letter-spacing: -0.04em;
+    .page-title { font-weight: 700; }
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    h1 {
-      font-size: clamp(2.6rem, 7vw, 3.6rem);
-      line-height: 0.95;
-    }
-    thead th { font-weight: 800; letter-spacing: -0.03em; }
-    #active-table tr.unread td { font-weight: 700; color: #212529; }
-    #active-table tr.read td { font-weight: 400; color: #6c757d; }
-    .card.unread .job-title { font-weight: 700; }
-    .card.read { color: #6c757d; }
-    .card.read .job-title { font-weight: 400; }
-    .read-stamp { font-weight: 400; }
+    .listing.unread .job-title { font-weight: 600; }
+    .listing.read .job-title { font-weight: 400; color: #495057; }
+    .listing { border-left: 3px solid transparent; }
+    .listing.unread:not(.is-archived) { border-left-color: var(--bs-primary); }
   </style>
 </head>
 <body class="bg-body-tertiary">
-  <main class="container py-4">
-    <h1 class="mb-2">Jobs for Jess</h1>
-    <p class="text-secondary mb-4">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
+  <main class="container py-4 py-lg-5" style="max-width: 860px">
+    <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
+    <p class="text-secondary mb-5">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
 
-    <h2 class="h3 mb-3">Active</h2>
+    <h2 class="h4 mb-3">Active</h2>
     <p id="active-empty" class="text-secondary d-none">No active listings.</p>
-    <div id="active-cards" class="d-lg-none"></div>
-    <div id="active-table-wrap" class="d-none d-lg-block table-responsive bg-white border rounded">
-      <table class="table table-hover align-middle mb-0" id="active-table">
-        <thead>
-          <tr>
-            <th>Company</th>
-            <th>Title</th>
-            <th>Location</th>
-            <th>Pay</th>
-            <th>Posted</th>
-            <th>Match</th>
-            <th class="visually-hidden">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="active-rows"></tbody>
-      </table>
-    </div>
+    <div id="active-list" class="list-group shadow-sm"></div>
 
-    <section class="mt-5 text-secondary opacity-75" id="archive">
-      <h2 class="h5 text-secondary mb-3">Archive</h2>
-      <p id="archive-empty" class="d-none">Nothing archived.</p>
-      <div id="archive-cards" class="d-lg-none"></div>
-      <div id="archive-table-wrap" class="d-none d-lg-block table-responsive border border-secondary rounded">
-        <table class="table table-secondary align-middle mb-0" id="archive-table">
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Title</th>
-              <th>Location</th>
-              <th>Pay</th>
-              <th>Posted</th>
-              <th>Match</th>
-              <th class="visually-hidden">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="archive-rows"></tbody>
-        </table>
-      </div>
+    <section class="mt-5 pt-2" id="archive">
+      <h2 class="h6 text-secondary mb-3">Archive</h2>
+      <p id="archive-empty" class="text-secondary d-none">Nothing archived.</p>
+      <div id="archive-list" class="list-group"></div>
     </section>
   </main>
   <script>
@@ -81,8 +41,6 @@
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
     const STORE = "jobs-for-jess-archive";
     const READ_STORE = "jobs-for-jess-read";
-    const TRASH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>';
-    const RESTORE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>';
     const jobs = [
       {
         company: "City of Delavan",
@@ -210,37 +168,33 @@
       render();
     }
 
-    function cell(text) {
-      const td = document.createElement("td");
-      td.textContent = text;
-      return td;
-    }
-
     function companyLink(job) {
       const link = document.createElement("a");
       link.href = job.home;
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = job.company;
-      link.className = "link-underline link-underline-opacity-50";
-      link.style.color = "inherit";
+      link.className = "link-secondary";
       return link;
     }
 
-    function readNote(readAt) {
-      if (!readAt) return null;
-      const note = document.createElement("div");
-      note.className = "read-stamp small text-secondary";
-      note.textContent = "Read " + readStamp(readAt);
-      return note;
+    function dot() {
+      const span = document.createElement("span");
+      span.className = "text-secondary";
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = "·";
+      return span;
     }
 
     function iconButton(job, archived) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn btn-sm btn-outline-secondary px-2";
+      button.className = "btn btn-outline-secondary";
       button.setAttribute("aria-label", archived ? "Restore" : "Archive");
-      button.innerHTML = archived ? RESTORE_ICON : TRASH_ICON;
+      const icon = document.createElement("i");
+      icon.className = archived ? "bi bi-arrow-counterclockwise" : "bi bi-trash";
+      icon.setAttribute("aria-hidden", "true");
+      button.appendChild(icon);
       button.addEventListener("click", () => setChoice(job, archived ? "restored" : "archived"));
       return button;
     }
@@ -250,103 +204,66 @@
       link.href = job.apply;
       link.target = "_blank";
       link.rel = "noopener";
-      link.className = "btn btn-sm " + (archived ? "btn-outline-secondary" : "btn-primary");
+      link.className = "btn " + (archived ? "btn-outline-secondary" : "btn-primary");
       link.textContent = "View job";
       link.addEventListener("click", () => markRead(job));
       return link;
     }
 
-    function actions(job, archived) {
-      const wrap = document.createElement("div");
-      wrap.className = "d-flex align-items-center gap-2";
-      const link = viewJobLink(job, archived);
-      link.classList.add("flex-grow-1", "flex-lg-grow-0");
-      wrap.append(link, iconButton(job, archived));
-      return wrap;
-    }
+    function listing(job, archived, readAt) {
+      const item = document.createElement("article");
+      item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
+      const row = document.createElement("div");
+      row.className = "d-flex flex-column flex-sm-row align-items-stretch align-items-sm-start justify-content-between gap-3";
 
-    function rowFor(job, archived, readAt) {
-      const row = document.createElement("tr");
-      row.className = readAt ? "read" : "unread";
-      const company = document.createElement("td");
-      company.appendChild(companyLink(job));
-      row.appendChild(company);
-      const title = document.createElement("td");
-      const name = document.createElement("div");
-      name.textContent = job.title;
-      title.appendChild(name);
-      const note = readNote(readAt);
-      if (note) title.appendChild(note);
-      row.appendChild(title);
-      [job.location, job.pay, age(job.postedAt)].forEach((text) => {
-        row.appendChild(cell(text));
-      });
-      const match = document.createElement("td");
-      const label = document.createElement("div");
-      label.textContent = job.match;
-      const why = document.createElement("div");
-      why.className = "small fw-normal";
-      why.textContent = job.why;
-      match.append(label, why);
-      row.appendChild(match);
-      const action = document.createElement("td");
-      action.appendChild(actions(job, archived));
-      row.appendChild(action);
-      return row;
-    }
-
-    function fact(name, value) {
-      const wrap = document.createElement("div");
-      wrap.className = "col-6";
-      const label = document.createElement("div");
-      label.className = "text-uppercase small text-secondary";
-      label.textContent = name;
-      const text = document.createElement("div");
-      text.textContent = value;
-      wrap.append(label, text);
-      return wrap;
-    }
-
-    function cardFor(job, archived, readAt) {
-      const card = document.createElement("article");
-      card.className = "card mb-3 " + (readAt ? "read" : "unread") + (archived ? " bg-body-tertiary border-secondary" : " border-secondary");
       const body = document.createElement("div");
-      body.className = "card-body";
+      const eyebrow = document.createElement("div");
+      eyebrow.className = "eyebrow text-secondary d-flex flex-wrap align-items-center gap-2 mb-2";
+      const posted = document.createElement("span");
+      posted.textContent = age(job.postedAt);
+      eyebrow.append(companyLink(job), dot(), document.createTextNode(job.location), dot(), posted);
+
       const title = document.createElement("h3");
-      title.className = "job-title h6 mb-1";
+      title.className = "job-title h5 mb-2";
       title.textContent = job.title;
-      const note = readNote(readAt);
-      if (note) note.classList.add("mb-2");
-      const company = document.createElement("div");
-      company.className = "small mb-3";
-      company.appendChild(companyLink(job));
-      const facts = document.createElement("div");
-      facts.className = "row g-2 mb-3";
-      facts.append(
-        fact("Location", job.location),
-        fact("Pay", job.pay),
-        fact("Posted", age(job.postedAt)),
-        fact("Match", job.match)
-      );
+
+      const meta = document.createElement("div");
+      meta.className = "d-flex flex-wrap align-items-center gap-2 mb-2";
+      const pay = document.createElement("span");
+      pay.textContent = job.pay;
+      const badge = document.createElement("span");
+      badge.className = "badge " + (job.match === "Low" ? "text-bg-secondary" : "text-bg-primary");
+      badge.textContent = job.match;
+      meta.append(pay, badge);
+
       const why = document.createElement("p");
-      why.className = "small mb-3";
+      why.className = "mb-0 text-secondary";
       why.textContent = job.why;
-      const buttons = actions(job, archived);
-      body.append(title, company);
-      if (note) body.appendChild(note);
-      body.append(facts, why, buttons);
-      card.appendChild(body);
-      return card;
+
+      body.append(eyebrow, title, meta, why);
+      if (readAt) {
+        const note = document.createElement("div");
+        note.className = "small text-secondary mt-2";
+        note.textContent = "Read " + readStamp(readAt);
+        body.appendChild(note);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "d-flex align-items-center gap-2 flex-shrink-0";
+      const link = viewJobLink(job, archived);
+      link.classList.add("flex-grow-1", "flex-sm-grow-0");
+      actions.append(link, iconButton(job, archived));
+
+      row.append(body, actions);
+      item.appendChild(row);
+      return item;
     }
 
-    function showList(cardsId, tableWrapId, emptyId, items, archived, read) {
-      document.getElementById(cardsId).replaceChildren(...items.map((job) => cardFor(job, archived, read[job.apply])));
-      document.getElementById(tableWrapId).querySelector("tbody").replaceChildren(...items.map((job) => rowFor(job, archived, read[job.apply])));
+    function showList(listId, emptyId, items, archived, read) {
+      const list = document.getElementById(listId);
+      list.replaceChildren(...items.map((job) => listing(job, archived, read[job.apply])));
       const empty = items.length === 0;
-      document.getElementById(cardsId).classList.toggle("d-none", empty);
-      document.getElementById(cardsId).classList.toggle("d-lg-none", !empty);
-      document.getElementById(tableWrapId).classList.toggle("d-none", empty);
-      document.getElementById(tableWrapId).classList.toggle("d-lg-block", !empty);
+      list.classList.toggle("d-none", empty);
       document.getElementById(emptyId).classList.toggle("d-none", !empty);
     }
 
@@ -362,8 +279,8 @@
       });
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
-      showList("active-cards", "active-table-wrap", "active-empty", active, false, read);
-      showList("archive-cards", "archive-table-wrap", "archive-empty", archive, true, read);
+      showList("active-list", "active-empty", active, false, read);
+      showList("archive-list", "archive-empty", archive, true, read);
     }
 
     render();
