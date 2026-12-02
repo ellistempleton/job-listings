@@ -587,8 +587,8 @@
       place.append(companyLink(job), dot(), document.createTextNode(job.location));
 
       const posted = document.createElement("div");
-      posted.className = "small mb-2";
-      if (mode === "active") posted.textContent = age(job.postedAt);
+      posted.className = "small mt-2 mb-0";
+      if (mode === "active") posted.textContent = "Posted " + age(job.postedAt);
 
       const meta = document.createElement("div");
       meta.className = "mb-2";
@@ -602,7 +602,7 @@
 
       const details = document.createElement("div");
       details.className = "min-w-0";
-      details.append(title, place, ...(mode === "active" ? [posted] : []), meta, why);
+      details.append(title, place, meta, why, ...(mode === "active" ? [posted] : []));
 
       const copy = document.createElement("div");
       copy.className = "flex-grow-1 min-w-0";
