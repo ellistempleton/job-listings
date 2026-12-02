@@ -20,6 +20,10 @@
     .job-title a { color: inherit; text-underline-offset: 0.15em; }
     .job-title { font-weight: 600; }
     #active-list, #applied-list { --bs-list-group-bg: transparent; }
+    #active-list {
+      border-radius: 0.5rem;
+      box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.425), 0 0 22px 6px rgba(147, 197, 253, 0.275);
+    }
     .listing.unread:not(.is-archived),
     .listing.read:not(.is-archived) { background-color: #fff; }
     .eyebrow .badge { text-transform: none; letter-spacing: 0; }
@@ -162,36 +166,42 @@
       border-color: #2c6144 !important;
     }
     #active-list .btn-trash,
-    #active-list .btn-trash i,
-    #active-list .btn-trash i::before,
-    #applied .listing .btn-trash,
-    #applied .listing .btn-trash i,
-    #applied .listing .btn-trash i::before {
-      color: #adb5bd !important;
-      -webkit-text-fill-color: #adb5bd !important;
+    #applied .listing .btn-trash {
       border-color: #ced4da !important;
       background-color: #f1f3f5 !important;
       opacity: 1;
     }
+    #active-list .btn-trash i,
+    #active-list .btn-trash i::before,
+    #applied .listing .btn-trash i,
+    #applied .listing .btn-trash i::before {
+      color: #212529 !important;
+      -webkit-text-fill-color: #212529 !important;
+    }
     #active-list .btn-trash:hover,
     #active-list .btn-trash:focus,
-    #active-list .btn-trash:hover i,
-    #active-list .btn-trash:focus i,
     #applied .listing .btn-trash:hover,
-    #applied .listing .btn-trash:focus,
-    #applied .listing .btn-trash:hover i,
-    #applied .listing .btn-trash:focus i {
-      color: #adb5bd !important;
-      -webkit-text-fill-color: #adb5bd !important;
+    #applied .listing .btn-trash:focus {
       border-color: #ced4da !important;
       background-color: #e6eaee !important;
+    }
+    #active-list .btn-trash:hover i,
+    #active-list .btn-trash:focus i,
+    #active-list .btn-trash:hover i::before,
+    #active-list .btn-trash:focus i::before,
+    #applied .listing .btn-trash:hover i,
+    #applied .listing .btn-trash:focus i,
+    #applied .listing .btn-trash:hover i::before,
+    #applied .listing .btn-trash:focus i::before {
+      color: #212529 !important;
+      -webkit-text-fill-color: #212529 !important;
     }
   </style>
 </head>
 <body class="bg-body-tertiary">
   <main class="container py-4 py-lg-5" style="max-width: 860px">
     <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
-    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a listing moves to Archive.</p>
+    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a listing moves to the Archive.</p>
 
     <section class="mb-5 d-none" id="applied">
       <h2 class="h4 mb-3 heading-applied">Applied</h2>
