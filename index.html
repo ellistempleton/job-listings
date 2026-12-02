@@ -93,6 +93,10 @@
       border-color: #ced4da;
       background-color: transparent;
     }
+    .listing.is-archived .company-logo {
+      filter: grayscale(1) brightness(1.35) contrast(0.55);
+      opacity: 0.85;
+    }
     #active-list,
     #active-list .job-title,
     #active-list .job-title a,
@@ -402,12 +406,7 @@
       const minutes = Math.floor(ms / 60000);
       if (minutes < 60) return unit(Math.max(minutes, 0), "minute") + " ago";
       const hours = Math.floor(minutes / 60);
-      const leftover = minutes % 60;
-      if (hours < 24) {
-        if (hours === 0) return unit(leftover, "minute") + " ago";
-        if (leftover === 0) return unit(hours, "hour") + " ago";
-        return unit(hours, "hour") + ", " + unit(leftover, "minute") + " ago";
-      }
+      if (hours < 24) return unit(hours, "hour") + " ago";
       const days = Math.floor(hours / 24);
       return unit(days, "day") + " ago";
     }
