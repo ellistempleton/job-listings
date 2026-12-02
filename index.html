@@ -3,19 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f9fa">
   <title>Jobs for Jess</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-body-tertiary">
-  <main class="container py-4 py-md-5">
+  <main class="container py-4">
     <h1 class="h2 mb-2">Jobs for Jess</h1>
     <p class="text-secondary mb-4">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
 
     <h2 class="h4 mb-3">Active</h2>
     <p id="active-empty" class="text-secondary d-none">No active listings.</p>
-    <div class="table-responsive bg-white border rounded">
-      <table class="table table-hover align-top mb-0" id="active-table">
-        <thead class="table-light">
+    <div id="active-cards" class="d-lg-none"></div>
+    <div id="active-table-wrap" class="d-none d-lg-block table-responsive bg-white border rounded">
+      <table class="table table-hover align-middle mb-0" id="active-table">
+        <thead>
           <tr>
             <th>Company</th>
             <th>Title</th>
@@ -31,11 +34,12 @@
       </table>
     </div>
 
-    <section class="mt-5 text-secondary" id="archive">
-      <h2 class="h5 text-secondary mb-3">Archive</h2>
+    <section class="mt-5 text-secondary opacity-75" id="archive">
+      <h2 class="h6 text-secondary mb-3">Archive</h2>
       <p id="archive-empty" class="d-none">Nothing archived.</p>
-      <div class="table-responsive border rounded opacity-75">
-        <table class="table table-secondary align-top mb-0" id="archive-table">
+      <div id="archive-cards" class="d-lg-none"></div>
+      <div id="archive-table-wrap" class="d-none d-lg-block table-responsive border border-secondary rounded">
+        <table class="table table-secondary align-middle mb-0" id="archive-table">
           <thead>
             <tr>
               <th>Company</th>
@@ -146,10 +150,26 @@
       return Date.now() - new Date(job.postedAt).getTime() > TWO_WEEKS;
     }
 
+    function setChoice(job, value) {
+      const choices = loadChoices();
+      choices[job.apply] = value;
+      saveChoices(choices);
+      render();
+    }
+
     function cell(text) {
       const td = document.createElement("td");
       td.textContent = text;
       return td;
+    }
+
+    function actionButton(job, archived) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-outline-secondary";
+      button.textContent = archived ? "Restore" : "Archive";
+      button.addEventListener("click", () => setChoice(job, archived ? "restored" : "archived"));
+      return button;
     }
 
     function rowFor(job, archived) {
@@ -162,7 +182,7 @@
       link.href = job.apply;
       link.textContent = "Apply";
       link.rel = "noopener";
-      if (archived) link.className = "link-secondary";
+      link.className = archived ? "link-secondary" : "";
       apply.appendChild(link);
       row.appendChild(apply);
       const match = document.createElement("td");
@@ -175,19 +195,69 @@
       match.append(label, why);
       row.appendChild(match);
       const action = document.createElement("td");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn btn-sm " + (archived ? "btn-outline-secondary" : "btn-outline-dark");
-      button.textContent = archived ? "Restore" : "Archive";
-      button.addEventListener("click", () => {
-        const choices = loadChoices();
-        choices[job.apply] = archived ? "restored" : "archived";
-        saveChoices(choices);
-        render();
-      });
+      const button = actionButton(job, archived);
+      button.classList.add("btn-sm");
       action.appendChild(button);
       row.appendChild(action);
       return row;
+    }
+
+    function fact(name, value) {
+      const wrap = document.createElement("div");
+      wrap.className = "col-6";
+      const label = document.createElement("div");
+      label.className = "text-uppercase small text-secondary";
+      label.textContent = name;
+      const text = document.createElement("div");
+      text.textContent = value;
+      wrap.append(label, text);
+      return wrap;
+    }
+
+    function cardFor(job, archived) {
+      const card = document.createElement("article");
+      card.className = "card mb-3" + (archived ? " bg-body-tertiary border-secondary text-secondary" : "border-secondary");
+      const body = document.createElement("div");
+      body.className = "card-body";
+      const title = document.createElement("h3");
+      title.className = "h6 mb-1";
+      title.textContent = job.title;
+      const company = document.createElement("div");
+      company.className = "small mb-3 text-secondary";
+      company.textContent = job.company;
+      const facts = document.createElement("div");
+      facts.className = "row g-2 mb-3";
+      facts.append(
+        fact("Location", job.location),
+        fact("Pay", job.pay),
+        fact("Posted", age(job.postedAt)),
+        fact("Match", job.match)
+      );
+      const why = document.createElement("p");
+      why.className = "small mb-3";
+      why.textContent = job.why;
+      const actions = document.createElement("div");
+      actions.className = "d-grid gap-2";
+      const link = document.createElement("a");
+      link.href = job.apply;
+      link.rel = "noopener";
+      link.className = "btn " + (archived ? "btn-outline-secondary" : "btn-primary");
+      link.textContent = "Apply";
+      actions.append(link, actionButton(job, archived));
+      body.append(title, company, facts, why, actions);
+      card.appendChild(body);
+      return card;
+    }
+
+    function showList(cardsId, tableWrapId, emptyId, items, archived) {
+      document.getElementById(cardsId).replaceChildren(...items.map((job) => cardFor(job, archived)));
+      document.getElementById(tableWrapId).querySelector("tbody").replaceChildren(...items.map((job) => rowFor(job, archived)));
+      const empty = items.length === 0;
+      document.getElementById(cardsId).classList.toggle("d-none", empty);
+      document.getElementById(cardsId).classList.toggle("d-lg-none", !empty);
+      document.getElementById(tableWrapId).classList.toggle("d-none", empty);
+      document.getElementById(tableWrapId).classList.toggle("d-lg-block", !empty);
+      document.getElementById(emptyId).classList.toggle("d-none", !empty);
     }
 
     function render() {
@@ -201,15 +271,8 @@
       });
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
-
-      const activeBody = document.getElementById("active-rows");
-      const archiveBody = document.getElementById("archive-rows");
-      activeBody.replaceChildren(...active.map((job) => rowFor(job, false)));
-      archiveBody.replaceChildren(...archive.map((job) => rowFor(job, true)));
-      document.getElementById("active-table").classList.toggle("d-none", active.length === 0);
-      document.getElementById("active-empty").classList.toggle("d-none", active.length !== 0);
-      document.getElementById("archive-table").classList.toggle("d-none", archive.length === 0);
-      document.getElementById("archive-empty").classList.toggle("d-none", archive.length !== 0);
+      showList("active-cards", "active-table-wrap", "active-empty", active, false);
+      showList("archive-cards", "archive-table-wrap", "archive-empty", archive, true);
     }
 
     render();
