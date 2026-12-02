@@ -3,78 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job listings</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #1c1915;
-      --muted: #5c564c;
-      --line: #ddd6c8;
-      --paper: #f7f4ee;
-      --card: #fffdf8;
-      --medium: #1d6b45;
-      --low: #8a5a12;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
-    }
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 32px 20px 64px;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
-      font-weight: 650;
-      letter-spacing: -0.02em;
-    }
-    p.note {
-      margin: 0 0 22px;
-      color: var(--muted);
-    }
-    .wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--card);
-      border: 1px solid var(--line);
-    }
-    th, td {
-      padding: 12px 14px;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--line);
-    }
-    th {
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 650;
-    }
-    tr:last-child td { border-bottom: 0; }
-    a { color: #184e86; }
-    .match { font-weight: 650; }
-    .match.Medium { color: var(--medium); }
-    .match.Low { color: var(--low); }
-    .match.High { color: #0f4c81; }
-    .why { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
-    #empty { display: none; color: var(--muted); }
-  </style>
+  <title>Jobs for Jess</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-  <main>
-    <h1>Job listings</h1>
-    <p class="note">Newest first. On the same date, a higher match comes first. Listings older than 2 weeks are removed.</p>
-    <p id="empty">No listings from the last 2 weeks.</p>
-    <div class="wrap">
-      <table>
-        <thead>
+<body class="bg-body-tertiary">
+  <main class="container py-4 py-md-5">
+    <h1 class="h2 mb-2">Jobs for Jess</h1>
+    <p class="text-secondary mb-4">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
+
+    <h2 class="h4 mb-3">Active</h2>
+    <p id="active-empty" class="text-secondary d-none">No active listings.</p>
+    <div class="table-responsive bg-white border rounded">
+      <table class="table table-hover align-top mb-0" id="active-table">
+        <thead class="table-light">
           <tr>
             <th>Company</th>
             <th>Title</th>
@@ -83,15 +24,39 @@
             <th>Posted</th>
             <th>Apply</th>
             <th>Match</th>
+            <th></th>
           </tr>
         </thead>
-        <tbody id="rows"></tbody>
+        <tbody id="active-rows"></tbody>
       </table>
     </div>
+
+    <section class="mt-5 text-secondary" id="archive">
+      <h2 class="h5 text-secondary mb-3">Archive</h2>
+      <p id="archive-empty" class="d-none">Nothing archived.</p>
+      <div class="table-responsive border rounded opacity-75">
+        <table class="table table-secondary align-top mb-0" id="archive-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Title</th>
+              <th>Location</th>
+              <th>Pay</th>
+              <th>Posted</th>
+              <th>Apply</th>
+              <th>Match</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="archive-rows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <script>
     const MATCH_RANK = { High: 3, Medium: 2, Low: 1 };
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    const STORE = "jobs-for-jess-archive";
     const jobs = [
       {
         company: "City of Delavan",
@@ -135,6 +100,18 @@
       }
     ];
 
+    function loadChoices() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE)) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveChoices(choices) {
+      localStorage.setItem(STORE, JSON.stringify(choices));
+    }
+
     function age(iso) {
       const ms = Date.now() - new Date(iso).getTime();
       const minutes = Math.floor(ms / 60000);
@@ -157,56 +134,85 @@
       }).format(new Date(iso));
     }
 
-    const now = Date.now();
-    const visible = jobs
-      .filter((job) => now - new Date(job.postedAt).getTime() <= TWO_WEEKS)
-      .sort((a, b) => {
-        const byDay = dayKey(b.postedAt).localeCompare(dayKey(a.postedAt));
-        if (byDay !== 0) return byDay;
-        const byMatch = MATCH_RANK[b.match] - MATCH_RANK[a.match];
-        if (byMatch !== 0) return byMatch;
-        return new Date(b.postedAt) - new Date(a.postedAt);
-      });
-
-    const body = document.getElementById("rows");
-    const table = document.querySelector("table");
-    const empty = document.getElementById("empty");
-    if (!visible.length) {
-      table.hidden = true;
-      empty.style.display = "block";
+    function byDateThenMatch(a, b) {
+      const byDay = dayKey(b.postedAt).localeCompare(dayKey(a.postedAt));
+      if (byDay !== 0) return byDay;
+      const byMatch = MATCH_RANK[b.match] - MATCH_RANK[a.match];
+      if (byMatch !== 0) return byMatch;
+      return new Date(b.postedAt) - new Date(a.postedAt);
     }
-    for (const job of visible) {
+
+    function isOld(job) {
+      return Date.now() - new Date(job.postedAt).getTime() > TWO_WEEKS;
+    }
+
+    function cell(text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      return td;
+    }
+
+    function rowFor(job, archived) {
       const row = document.createElement("tr");
-      const cells = [
-        job.company,
-        job.title,
-        job.location,
-        job.pay,
-        age(job.postedAt)
-      ];
-      for (const text of cells) {
-        const td = document.createElement("td");
-        td.textContent = text;
-        row.appendChild(td);
-      }
+      [job.company, job.title, job.location, job.pay, age(job.postedAt)].forEach((text) => {
+        row.appendChild(cell(text));
+      });
       const apply = document.createElement("td");
       const link = document.createElement("a");
       link.href = job.apply;
       link.textContent = "Apply";
       link.rel = "noopener";
+      if (archived) link.className = "link-secondary";
       apply.appendChild(link);
       row.appendChild(apply);
       const match = document.createElement("td");
-      const label = document.createElement("span");
-      label.className = "match " + job.match;
+      const label = document.createElement("div");
+      label.className = "fw-semibold" + (archived ? "" : " text-" + (job.match === "Low" ? "warning-emphasis" : "success-emphasis"));
       label.textContent = job.match;
-      const why = document.createElement("span");
-      why.className = "why";
+      const why = document.createElement("div");
+      why.className = "small";
       why.textContent = job.why;
       match.append(label, why);
       row.appendChild(match);
-      body.appendChild(row);
+      const action = document.createElement("td");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-sm " + (archived ? "btn-outline-secondary" : "btn-outline-dark");
+      button.textContent = archived ? "Restore" : "Archive";
+      button.addEventListener("click", () => {
+        const choices = loadChoices();
+        choices[job.apply] = archived ? "restored" : "archived";
+        saveChoices(choices);
+        render();
+      });
+      action.appendChild(button);
+      row.appendChild(action);
+      return row;
     }
+
+    function render() {
+      const choices = loadChoices();
+      const active = [];
+      const archive = [];
+      jobs.forEach((job) => {
+        const choice = choices[job.apply];
+        const archived = choice === "archived" || (choice !== "restored" && isOld(job));
+        (archived ? archive : active).push(job);
+      });
+      active.sort(byDateThenMatch);
+      archive.sort(byDateThenMatch);
+
+      const activeBody = document.getElementById("active-rows");
+      const archiveBody = document.getElementById("archive-rows");
+      activeBody.replaceChildren(...active.map((job) => rowFor(job, false)));
+      archiveBody.replaceChildren(...archive.map((job) => rowFor(job, true)));
+      document.getElementById("active-table").classList.toggle("d-none", active.length === 0);
+      document.getElementById("active-empty").classList.toggle("d-none", active.length !== 0);
+      document.getElementById("archive-table").classList.toggle("d-none", archive.length === 0);
+      document.getElementById("archive-empty").classList.toggle("d-none", archive.length !== 0);
+    }
+
+    render();
   </script>
 </body>
 </html>
