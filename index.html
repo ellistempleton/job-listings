@@ -207,7 +207,7 @@
 <body class="bg-body-tertiary">
   <main class="container py-4 py-lg-5" style="max-width: 860px">
     <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
-    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a listing moves to the Archive.</p>
+    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a listing moves to the Archive. After 3 days there, it is removed.</p>
 
     <section class="mb-5 d-none" id="applied">
       <h2 class="h4 mb-3 heading-applied">Applied</h2>
@@ -256,6 +256,7 @@
     const MATCH_RANK = { Hot: 3, Medium: 2, Low: 1 };
     const FIT_LABEL = { Hot: "Excellent fit", Medium: "Good fit", Low: "Weak fit" };
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
     const STORE = "jobs-for-jess-archive";
     const APPLIED_STORE = "jobs-for-jess-applied";
     const jobs = [
@@ -267,6 +268,7 @@
         location: "Delavan, WI",
         pay: "$77,527.98–$81,886.60 a year",
         postedAt: "2026-12-01T14:28:42Z",
+        addedAt: "2026-12-01T18:00:00Z",
         apply: "https://delavan.rja.revize.com/forms/3286",
         match: "Low",
         why: "Full-time position in Delavan with benefits, but the municipal finance experience requirement makes this a less suitable match."
@@ -279,6 +281,7 @@
         location: "Delavan, WI",
         pay: "Pay not listed",
         postedAt: "2026-12-01T06:00:00Z",
+        addedAt: "2026-12-01T18:00:00Z",
         apply: "https://careers.hubinternational.com/us/en/apply?jobSeqNo=HULHICUSR0039824EXTERNALENUS",
         match: "Medium",
         why: "Full-time position in Delavan with benefits. Some qualifications align, but the insurance license required within 90 days may be a hurdle."
@@ -291,6 +294,7 @@
         location: "Remote",
         pay: "$26.25–$28.85 an hour",
         postedAt: "2026-12-01T06:00:00Z",
+        addedAt: "2026-12-01T18:00:00Z",
         apply: "https://jobs.dayforcehcm.com/en-US/crisis24/CANDIDATEPORTAL/jobs/25621",
         match: "Low",
         why: "Full-time remote position with benefits, but the payroll or timekeeping experience requirement makes this a less suitable match."
@@ -303,45 +307,10 @@
         location: "Remote",
         pay: "$35–$75 an hour",
         postedAt: "2026-12-01T03:00:07Z",
+        addedAt: "2026-12-01T18:00:00Z",
         apply: "https://boards.greenhouse.io/spacex/jobs/8946337002",
         match: "Medium",
         why: "Temporary remote position with benefits. Some qualifications align, but the professional writing requirement and 6-month term may be a hurdle."
-      },
-      {
-        company: "Wisconsin School for the Deaf",
-        home: "https://wesp-dhh.wi.gov/wsd/",
-        logo: "logos/wsd.png",
-        title: "Teacher of the Deaf and Hard of Hearing",
-        location: "Delavan, WI",
-        pay: "$31.27–$35.76 an hour",
-        postedAt: "2026-10-14T05:00:00Z",
-        apply: "https://wj.wi.gov/21047",
-        match: "Low",
-        why: "Full-time teaching position in Delavan with benefits, but American Sign Language fluency and a deaf education license are required at hire."
-      },
-      {
-        company: "Wisconsin School for the Deaf",
-        home: "https://wesp-dhh.wi.gov/wsd/",
-        logo: "logos/wsd.png",
-        title: "Reading Specialist",
-        location: "Delavan, WI",
-        pay: "$38.76–$41.96 an hour",
-        postedAt: "2026-10-14T05:00:00Z",
-        apply: "https://wj.wi.gov/19180",
-        match: "Low",
-        why: "Full-time literacy position in Delavan with benefits, but it requires a master’s degree, American Sign Language fluency, and a reading specialist license."
-      },
-      {
-        company: "Wisconsin School for the Deaf",
-        home: "https://wesp-dhh.wi.gov/wsd/",
-        logo: "logos/wsd.png",
-        title: "Specialized Learning Coordinator",
-        location: "Delavan, WI",
-        pay: "$35.00–$45.28 an hour",
-        postedAt: "2026-10-30T05:00:00Z",
-        apply: "https://wj.wi.gov/22514",
-        match: "Low",
-        why: "Full-time education position in Delavan with benefits, but a Wisconsin K-12 special education license is required."
       },
       {
         company: "Edmentum",
@@ -351,6 +320,7 @@
         location: "Remote",
         pay: "$45,000–$50,000 a year",
         postedAt: "2026-12-01T21:31:02Z",
+        addedAt: "2026-12-02T06:42:00Z",
         apply: "https://job-boards.greenhouse.io/edmentum/jobs/6276446004",
         match: "Medium",
         why: "Full-time remote teaching position with benefits. A state teaching license is required, and the work is substitute class coverage."
@@ -363,6 +333,7 @@
         location: "Remote",
         pay: "$45,000–$50,000 a year",
         postedAt: "2026-12-01T21:20:06Z",
+        addedAt: "2026-12-02T06:42:00Z",
         apply: "https://job-boards.greenhouse.io/edmentum/jobs/6276432004",
         match: "Low",
         why: "Full-time remote teaching position with benefits, but an active New Jersey biology teaching license is required."
@@ -375,105 +346,10 @@
         location: "Remote",
         pay: "$45,000–$50,000 a year",
         postedAt: "2026-12-01T22:15:50Z",
+        addedAt: "2026-12-02T06:42:00Z",
         apply: "https://job-boards.greenhouse.io/edmentum/jobs/6276543004",
         match: "Low",
         why: "Full-time remote teaching position with benefits, but an active Indiana health and physical education license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, CTE Business/Technology/Marketing (IN, MN)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-11-12T17:36:20Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6256309004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an Indiana or Minnesota business, technology, or marketing teaching license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, Special Education (AL, NM, VA)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-11-12T21:57:10Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6260863004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an Alabama, New Mexico, or Virginia special education license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, English/Language Arts (IN, MN)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-30T21:04:20Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6239981004",
-        match: "Medium",
-        why: "Full-time remote teaching position with benefits. An English language arts teaching license is required, and Indiana or Minnesota licensure is preferred."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, Math (VA, IN, NJ)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-30T20:57:06Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6239970004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but a mathematics teaching license from New Jersey, Indiana, or Virginia is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, Science (IN)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-30T21:12:08Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6239997004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an active Indiana science teaching license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Virtual Teacher, Social Science Full Time (IN, MN)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-30T21:23:06Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6240005004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an Indiana or Minnesota social science teaching license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, Chemistry (NM)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-06T21:44:02Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6218699004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an active New Mexico chemistry teaching license is required."
-      },
-      {
-        company: "Edmentum",
-        home: "https://www.edmentum.com/",
-        logo: "logos/edmentum.png",
-        title: "Full Time Virtual Teacher, Physics (NM)",
-        location: "Remote",
-        pay: "$45,000–$50,000 a year",
-        postedAt: "2026-10-06T21:39:08Z",
-        apply: "https://job-boards.greenhouse.io/edmentum/jobs/6218690004",
-        match: "Low",
-        why: "Full-time remote teaching position with benefits, but an active New Mexico physics teaching license is required."
       }
     ];
     let pendingJob = null;
@@ -579,6 +455,23 @@
 
     function isOld(job) {
       return Date.now() - new Date(job.postedAt).getTime() > TWO_WEEKS;
+    }
+
+    function landedInOpenings(job) {
+      if (!job.addedAt) return !isOld(job);
+      return new Date(job.addedAt).getTime() - new Date(job.postedAt).getTime() <= TWO_WEEKS;
+    }
+
+    function archivedAt(job, choice) {
+      if (choice && choice.at) return new Date(choice.at).getTime();
+      return new Date(job.postedAt).getTime() + TWO_WEEKS;
+    }
+
+    function archiveExpired(job, choice, record) {
+      if (isRestored(choice)) return false;
+      const inArchive = isArchivedChoice(choice) || (!record && isOld(job));
+      if (!inArchive) return false;
+      return Date.now() - archivedAt(job, choice) > THREE_DAYS;
     }
 
     function isArchivedChoice(choice) {
@@ -779,7 +672,10 @@
       jobs.forEach((job) => {
         const choice = choices[job.apply];
         const record = appliedRecords[job.apply];
-        if (isArchivedChoice(choice) || (!record && !isRestored(choice) && isOld(job))) archive.push(job);
+        const seen = record || isArchivedChoice(choice) || isRestored(choice) || landedInOpenings(job);
+        if (!seen) return;
+        if (archiveExpired(job, choice, record)) return;
+        if (isArchivedChoice(choice) || (!record && !isRestored(choice) && isOld(job) && landedInOpenings(job))) archive.push(job);
         else if (record) applied.push(job);
         else active.push(job);
       });
