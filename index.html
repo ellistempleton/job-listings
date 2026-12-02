@@ -585,9 +585,10 @@
       const place = document.createElement("div");
       place.className = "small mb-2 d-flex flex-wrap align-items-center gap-2";
       place.append(companyLink(job), dot(), document.createTextNode(job.location));
-      if (mode === "active") {
-        place.append(dot(), document.createTextNode(age(job.postedAt)));
-      }
+
+      const posted = document.createElement("div");
+      posted.className = "small mb-2";
+      if (mode === "active") posted.textContent = age(job.postedAt);
 
       const meta = document.createElement("div");
       meta.className = "mb-2";
@@ -601,7 +602,7 @@
 
       const details = document.createElement("div");
       details.className = "min-w-0";
-      details.append(title, place, meta, why);
+      details.append(title, place, ...(mode === "active" ? [posted] : []), meta, why);
 
       const copy = document.createElement("div");
       copy.className = "flex-grow-1 min-w-0";
