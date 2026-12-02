@@ -20,6 +20,26 @@
     .listing { border-left: 3px solid transparent; }
     .listing.unread:not(.is-archived) { border-left-color: var(--bs-primary); }
     .match-badge { font-size: 0.7rem; }
+    .listing.is-archived,
+    .listing.is-archived .job-title,
+    .listing.is-archived .eyebrow,
+    .listing.is-archived a,
+    .listing.is-archived .btn {
+      color: #6c757d !important;
+      font-weight: 400;
+    }
+    .listing.is-archived .fw-bold,
+    .listing.is-archived .job-title {
+      font-weight: 400 !important;
+    }
+    .listing.is-archived .match-badge {
+      color: #6c757d !important;
+      background-color: #dee2e6 !important;
+    }
+    .listing.is-archived .btn {
+      border-color: #ced4da;
+      background-color: transparent;
+    }
   </style>
 </head>
 <body class="bg-body-tertiary">
