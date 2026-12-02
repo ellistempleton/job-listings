@@ -17,8 +17,10 @@
     }
     .listing.unread .job-title { font-weight: 600; }
     .listing.read .job-title { font-weight: 400; color: #495057; }
-    .listing { border-left: 3px solid transparent; }
-    .listing.unread:not(.is-archived) { border-left-color: var(--bs-primary); }
+    #active-list { --bs-list-group-bg: transparent; }
+    .listing.unread:not(.is-archived) { background-color: #fff; }
+    .listing.read:not(.is-archived) { background-color: var(--bs-tertiary-bg); }
+    .read-stamp { color: #adb5bd; }
     .match-badge { font-size: 0.7rem; }
     .listing.is-archived,
     .listing.is-archived .job-title,
@@ -49,10 +51,10 @@
 
     <h2 class="h4 mb-3">Active</h2>
     <p id="active-empty" class="text-secondary d-none">No active listings.</p>
-    <div id="active-list" class="list-group shadow-sm"></div>
+    <div id="active-list" class="list-group"></div>
 
     <section class="mt-5 pt-2" id="archive">
-      <h2 class="h6 text-secondary mb-3">Archive</h2>
+      <h2 class="h4 mb-3">Archive</h2>
       <p id="archive-empty" class="text-secondary d-none">Nothing archived.</p>
       <div id="archive-list" class="list-group"></div>
     </section>
@@ -151,14 +153,19 @@
     }
 
     function readStamp(iso) {
-      return new Intl.DateTimeFormat("en-US", {
+      const when = new Date(iso);
+      const date = new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Chicago",
         month: "short",
         day: "numeric",
-        year: "numeric",
+        year: "numeric"
+      }).format(when);
+      const time = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago",
         hour: "numeric",
         minute: "2-digit"
-      }).format(new Date(iso));
+      }).format(when);
+      return date + " at " + time;
     }
 
     function dayKey(iso) {
@@ -267,7 +274,7 @@
       body.append(eyebrow, title, meta, why);
       if (readAt) {
         const note = document.createElement("div");
-        note.className = "small text-secondary mt-2";
+        note.className = "read-stamp small mt-2";
         note.textContent = "Read " + readStamp(readAt);
         body.appendChild(note);
       }
