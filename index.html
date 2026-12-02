@@ -10,18 +10,47 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     .page-title { font-weight: 700; }
+    .heading-applied { color: #3d7a56; }
+    .heading-archive { color: #495057; }
     .eyebrow {
       font-size: 0.75rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    .listing.unread .job-title { font-weight: 600; }
-    .listing.read .job-title { font-weight: 400; color: #495057; }
-    #active-list { --bs-list-group-bg: transparent; }
-    .listing.unread:not(.is-archived) { background-color: #fff; }
-    .listing.read:not(.is-archived) { background-color: var(--bs-tertiary-bg); }
+    .job-title a { color: inherit; text-underline-offset: 0.15em; }
+    .job-title { font-weight: 600; }
+    #active-list, #applied-list { --bs-list-group-bg: transparent; }
+    .listing.unread:not(.is-archived),
+    .listing.read:not(.is-archived) { background-color: #fff; }
+    .eyebrow .badge { text-transform: none; letter-spacing: 0; }
     .read-stamp { color: #adb5bd; }
     .match-badge { font-size: 0.7rem; }
+    .btn-mark-applied {
+      color: #3d7a56 !important;
+      border-color: #9dccb0 !important;
+      opacity: 1;
+    }
+    .btn-mark-applied:hover,
+    .btn-mark-applied:focus {
+      color: #2c6144;
+      background-color: #f3faf6;
+      border-color: #7eb396;
+    }
+    .btn-trash {
+      background-color: #f1f3f5;
+    }
+    .btn-trash:hover,
+    .btn-trash:focus {
+      background-color: #e6eaee;
+    }
+    .listing.is-applied,
+    .listing.is-applied.unread,
+    .listing.is-applied.read {
+      background-color: #f3faf6;
+      border: 1px solid #b7d7c4;
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
     .listing.is-archived,
     .listing.is-archived .job-title,
     .listing.is-archived .eyebrow,
@@ -30,9 +59,11 @@
       color: #6c757d !important;
       font-weight: 400;
     }
-    .listing.is-archived .fw-bold,
-    .listing.is-archived .job-title {
+    .listing.is-archived .fw-bold {
       font-weight: 400 !important;
+    }
+    .listing.is-archived .job-title {
+      font-weight: 600 !important;
     }
     .listing.is-archived .match-badge {
       color: #6c757d !important;
@@ -42,28 +73,176 @@
       border-color: #ced4da;
       background-color: transparent;
     }
+    #active-list,
+    #active-list .job-title,
+    #active-list .job-title a,
+    #active-list .eyebrow,
+    #active-list a,
+    #active-list p,
+    #active-list .btn,
+    #active-list .btn:disabled {
+      color: #212529 !important;
+    }
+    #active-list .btn,
+    #active-list .btn:disabled {
+      border-color: #212529 !important;
+      background-color: #fff;
+      opacity: 1;
+    }
+    #active-list .btn-trash {
+      background-color: #f1f3f5;
+    }
+    #active-list .badge {
+      color: #fff !important;
+      background-color: #212529 !important;
+    }
+    #applied,
+    #applied .listing,
+    #applied .listing * {
+      color: #3d7a56 !important;
+    }
+    #applied .btn,
+    #applied .btn:disabled {
+      border-color: #9dccb0 !important;
+      background-color: transparent;
+      opacity: 1;
+    }
+    #applied .btn:hover,
+    #applied .btn:focus {
+      background-color: #e7f6ee;
+    }
+    #archive,
+    #archive .job-title,
+    #archive .job-title a,
+    #archive .eyebrow,
+    #archive a,
+    #archive p,
+    #archive .btn,
+    #archive .btn:disabled {
+      color: #6c757d !important;
+    }
+    #archive .btn,
+    #archive .btn:disabled {
+      border-color: #ced4da !important;
+      background-color: transparent;
+      opacity: 1;
+    }
+    #active-list .btn-mark-applied,
+    #active-list .btn-mark-applied i {
+      color: #3d7a56 !important;
+      border-color: #9dccb0 !important;
+      background-color: transparent;
+      opacity: 1;
+    }
+    #active-list .btn-mark-applied:hover,
+    #active-list .btn-mark-applied:focus {
+      color: #2c6144 !important;
+      background-color: #f3faf6 !important;
+      border-color: #7eb396 !important;
+    }
+    #applied .listing .btn-view-resume,
+    #applied .listing .btn-view-resume i,
+    #applied .listing .btn-view-resume i::before,
+    #applied .listing .btn-view-resume:disabled,
+    #applied .listing .btn-view-resume:disabled i,
+    #applied .listing .btn-view-resume:disabled i::before {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      background-color: #3d7a56 !important;
+      border-color: #3d7a56 !important;
+      opacity: 1;
+    }
+    #applied .listing .btn-view-resume:hover:not(:disabled),
+    #applied .listing .btn-view-resume:focus:not(:disabled),
+    #applied .listing .btn-view-resume:hover:not(:disabled) i,
+    #applied .listing .btn-view-resume:focus:not(:disabled) i {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      background-color: #2c6144 !important;
+      border-color: #2c6144 !important;
+    }
+    #active-list .btn-trash,
+    #active-list .btn-trash i,
+    #active-list .btn-trash i::before,
+    #applied .listing .btn-trash,
+    #applied .listing .btn-trash i,
+    #applied .listing .btn-trash i::before {
+      color: #adb5bd !important;
+      -webkit-text-fill-color: #adb5bd !important;
+      border-color: #ced4da !important;
+      background-color: #f1f3f5 !important;
+      opacity: 1;
+    }
+    #active-list .btn-trash:hover,
+    #active-list .btn-trash:focus,
+    #active-list .btn-trash:hover i,
+    #active-list .btn-trash:focus i,
+    #applied .listing .btn-trash:hover,
+    #applied .listing .btn-trash:focus,
+    #applied .listing .btn-trash:hover i,
+    #applied .listing .btn-trash:focus i {
+      color: #adb5bd !important;
+      -webkit-text-fill-color: #adb5bd !important;
+      border-color: #ced4da !important;
+      background-color: #e6eaee !important;
+    }
   </style>
 </head>
 <body class="bg-body-tertiary">
   <main class="container py-4 py-lg-5" style="max-width: 860px">
     <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
-    <p class="text-secondary mb-5">Newest first. On the same date, a higher match comes first. After 2 weeks, a listing moves to Archive.</p>
+    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a listing moves to Archive.</p>
+
+    <section class="mb-5 d-none" id="applied">
+      <h2 class="h4 mb-3 heading-applied">Applied</h2>
+      <div id="applied-list" class="list-group"></div>
+    </section>
 
     <h2 class="h4 mb-3">Active</h2>
     <p id="active-empty" class="text-secondary d-none">No active listings.</p>
     <div id="active-list" class="list-group"></div>
 
     <section class="mt-5 pt-2" id="archive">
-      <h2 class="h4 mb-3">Archive</h2>
+      <h2 class="h4 mb-3 heading-archive">Archive</h2>
       <p id="archive-empty" class="text-secondary d-none">Nothing archived.</p>
       <div id="archive-list" class="list-group"></div>
     </section>
   </main>
+
+  <div class="modal fade" id="apply-modal" tabindex="-1" aria-labelledby="apply-modal-label" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="apply-form">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="apply-modal-label">Mark as applied</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3" id="apply-modal-job"></p>
+          <div class="mb-3">
+            <label class="form-label" for="applied-on">When did you apply?</label>
+            <input class="form-control" type="date" id="applied-on" required>
+          </div>
+          <div>
+            <label class="form-label" for="resume-file">Resume</label>
+            <input class="form-control" type="file" id="resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const MATCH_RANK = { High: 3, Medium: 2, Low: 1 };
+    const MATCH_RANK = { Hot: 3, Medium: 2, Low: 1 };
+    const FIT_LABEL = { Hot: "Excellent fit", Medium: "Good fit", Low: "Weak fit" };
     const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
     const STORE = "jobs-for-jess-archive";
     const READ_STORE = "jobs-for-jess-read";
+    const APPLIED_STORE = "jobs-for-jess-applied";
     const jobs = [
       {
         company: "City of Delavan",
@@ -74,7 +253,7 @@
         postedAt: "2026-12-01T14:28:42Z",
         apply: "https://delavan.rja.revize.com/forms/3286",
         match: "Low",
-        why: "Requires municipal finance experience."
+        why: "Full-time position in Delavan with benefits, but the municipal finance experience requirement makes this a less suitable match."
       },
       {
         company: "HUB International",
@@ -85,7 +264,7 @@
         postedAt: "2026-12-01T06:00:00Z",
         apply: "https://careers.hubinternational.com/us/en/apply?jobSeqNo=HULHICUSR0039824EXTERNALENUS",
         match: "Medium",
-        why: "Full-time office role in Delavan. Pay is not listed, and an insurance license is required within 90 days."
+        why: "Full-time position in Delavan with benefits. Some qualifications align, but the insurance license required within 90 days may be a hurdle."
       },
       {
         company: "Crisis24",
@@ -96,7 +275,7 @@
         postedAt: "2026-12-01T06:00:00Z",
         apply: "https://jobs.dayforcehcm.com/en-US/crisis24/CANDIDATEPORTAL/jobs/25621",
         match: "Low",
-        why: "Requires payroll or timekeeping experience. Hours are 9:00 a.m.–5:00 p.m. Pacific."
+        why: "Full-time remote position with benefits, but the payroll or timekeeping experience requirement makes this a less suitable match."
       },
       {
         company: "SpaceX",
@@ -107,16 +286,21 @@
         postedAt: "2026-12-01T03:00:07Z",
         apply: "https://boards.greenhouse.io/spacex/jobs/8946337002",
         match: "Medium",
-        why: "Writing work fits an English background. Full-time is preferred, not guaranteed, and the term is 6 months."
+        why: "Temporary remote position with benefits. Some qualifications align, but the professional writing requirement and 6-month term may be a hurdle."
       }
     ];
+    let pendingJob = null;
 
-    function loadChoices() {
+    function loadJson(key) {
       try {
-        return JSON.parse(localStorage.getItem(STORE)) || {};
+        return JSON.parse(localStorage.getItem(key)) || {};
       } catch (error) {
         return {};
       }
+    }
+
+    function loadChoices() {
+      return loadJson(STORE);
     }
 
     function saveChoices(choices) {
@@ -124,11 +308,15 @@
     }
 
     function loadRead() {
-      try {
-        return JSON.parse(localStorage.getItem(READ_STORE)) || {};
-      } catch (error) {
-        return {};
-      }
+      return loadJson(READ_STORE);
+    }
+
+    function loadApplied() {
+      return loadJson(APPLIED_STORE);
+    }
+
+    function saveApplied(records) {
+      localStorage.setItem(APPLIED_STORE, JSON.stringify(records));
     }
 
     function markRead(job) {
@@ -137,6 +325,42 @@
       read[job.apply] = new Date().toISOString();
       localStorage.setItem(READ_STORE, JSON.stringify(read));
       render();
+    }
+
+    function resumeDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("jobs-for-jess", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("resumes");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveResume(key, file) {
+      const db = await resumeDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("resumes", "readwrite");
+        tx.objectStore("resumes").put(file, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadResume(key) {
+      const db = await resumeDb();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction("resumes", "readonly").objectStore("resumes").get(key);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function openResume(job) {
+      const file = await loadResume(job.apply);
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
     function age(iso) {
@@ -152,20 +376,12 @@
       return days + (days === 1 ? " day ago" : " days ago");
     }
 
-    function readStamp(iso) {
-      const when = new Date(iso);
-      const date = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Chicago",
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      }).format(when);
-      const time = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Chicago",
-        hour: "numeric",
-        minute: "2-digit"
-      }).format(when);
-      return date + " at " + time;
+    function daysSinceApplied(dateStr) {
+      const today = dayKey(new Date().toISOString());
+      const days = Math.round((new Date(today + "T12:00:00") - new Date(dateStr + "T12:00:00")) / 86400000);
+      if (days <= 0) return "Applied today";
+      if (days === 1) return "Applied 1 day ago";
+      return "Applied " + days + " days ago";
     }
 
     function dayKey(iso) {
@@ -189,9 +405,38 @@
       return Date.now() - new Date(job.postedAt).getTime() > TWO_WEEKS;
     }
 
+    function isArchivedChoice(choice) {
+      return choice === "archived" || (choice && choice.status === "archived");
+    }
+
+    function isRestored(choice) {
+      return choice === "restored" || (choice && choice.status === "restored");
+    }
+
+    function appliedOnLabel(dateStr) {
+      const [year, month, day] = dateStr.split("-").map(Number);
+      return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC"
+      }).format(new Date(Date.UTC(year, month - 1, day)));
+    }
+
+    function dateOnly(iso) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(new Date(iso));
+    }
+
     function setChoice(job, value) {
       const choices = loadChoices();
-      choices[job.apply] = value;
+      choices[job.apply] = value === "archived"
+        ? { status: "archived", at: new Date().toISOString() }
+        : "restored";
       saveChoices(choices);
       render();
     }
@@ -217,51 +462,95 @@
     function iconButton(job, archived) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn btn-outline-secondary";
+      button.className = "btn btn-outline-secondary" + (archived ? "" : " btn-trash");
       button.setAttribute("aria-label", archived ? "Restore" : "Archive");
       const icon = document.createElement("i");
-      icon.className = archived ? "bi bi-arrow-counterclockwise" : "bi bi-trash";
+      icon.className = archived ? "bi bi-arrow-counterclockwise me-1" : "bi bi-trash";
       icon.setAttribute("aria-hidden", "true");
       button.appendChild(icon);
+      if (archived) button.appendChild(document.createTextNode("Restore"));
       button.addEventListener("click", () => setChoice(job, archived ? "restored" : "archived"));
       return button;
     }
 
-    function viewJobLink(job, archived) {
-      const link = document.createElement("a");
-      link.href = job.apply;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.className = "btn " + (archived ? "btn-outline-secondary" : "btn-primary");
-      link.textContent = "View job";
-      link.addEventListener("click", () => markRead(job));
-      return link;
+    function outlineButton(label, iconClass) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-outline-secondary text-nowrap";
+      if (iconClass) {
+        const icon = document.createElement("i");
+        icon.className = iconClass + " me-1";
+        icon.setAttribute("aria-hidden", "true");
+        button.appendChild(icon);
+      }
+      button.appendChild(document.createTextNode(label));
+      return button;
     }
 
-    function listing(job, archived, readAt) {
+    function openApplyModal(job) {
+      pendingJob = job;
+      document.getElementById("apply-modal-job").textContent = job.title + " at " + job.company;
+      const date = document.getElementById("applied-on");
+      const today = dayKey(new Date().toISOString());
+      date.max = today;
+      date.value = today;
+      document.getElementById("resume-file").value = "";
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("apply-modal")).show();
+    }
+
+    function eyebrowLabel(job, mode, readAt, appliedRecord, choice) {
+      if (mode === "applied" && appliedRecord) return daysSinceApplied(appliedRecord.appliedOn);
+      if (mode === "archive") {
+        const when = choice && choice.at
+          ? choice.at
+          : new Date(new Date(job.postedAt).getTime() + TWO_WEEKS).toISOString();
+        const archived = "Archived on " + dateOnly(when);
+        if (appliedRecord && appliedRecord.appliedOn) {
+          return "Applied on " + appliedOnLabel(appliedRecord.appliedOn) + " · " + archived;
+        }
+        return archived;
+      }
+      if (readAt) return "Read on " + dateOnly(readAt);
+      return "Unread";
+    }
+
+    function listing(job, mode, readAt, appliedRecord, choice) {
+      const archived = mode === "archive";
       const item = document.createElement("article");
-      item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
-      const rating = document.createElement("div");
-      rating.className = "mb-2";
-      const badge = document.createElement("span");
-      const tone = job.match === "High" ? "text-bg-success" : job.match === "Medium" ? "text-bg-primary" : "text-bg-secondary";
-      badge.className = "badge match-badge " + tone;
-      badge.textContent = job.match;
-      rating.appendChild(badge);
+      item.className = "listing list-group-item p-4 " + (readAt ? "read" : "unread") + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
 
       const row = document.createElement("div");
       row.className = "d-flex flex-column flex-sm-row align-items-stretch align-items-sm-start justify-content-between gap-3";
 
       const body = document.createElement("div");
       const eyebrow = document.createElement("div");
-      eyebrow.className = "eyebrow text-secondary d-flex flex-wrap align-items-center gap-2 mb-2";
-      const posted = document.createElement("span");
-      posted.textContent = age(job.postedAt);
-      eyebrow.append(companyLink(job), dot(), document.createTextNode(job.location), dot(), posted);
+      eyebrow.className = "eyebrow text-secondary mb-2";
+      const label = eyebrowLabel(job, mode, readAt, appliedRecord, choice);
+      if (mode === "active" && !readAt) {
+        const badge = document.createElement("span");
+        badge.className = "badge match-badge text-bg-secondary";
+        badge.textContent = label;
+        eyebrow.appendChild(badge);
+      } else {
+        eyebrow.textContent = label;
+      }
 
       const title = document.createElement("h3");
       title.className = "job-title h5 mb-2";
-      title.textContent = job.title;
+      const titleLink = document.createElement("a");
+      titleLink.href = job.apply;
+      titleLink.target = "_blank";
+      titleLink.rel = "noopener";
+      titleLink.textContent = job.title;
+      titleLink.addEventListener("click", () => markRead(job));
+      title.appendChild(titleLink);
+
+      const place = document.createElement("div");
+      place.className = "small mb-2 d-flex flex-wrap align-items-center gap-2";
+      place.append(companyLink(job), dot(), document.createTextNode(job.location));
+      if (mode === "active") {
+        place.append(dot(), document.createTextNode(age(job.postedAt)));
+      }
 
       const meta = document.createElement("div");
       meta.className = "mb-2";
@@ -269,30 +558,41 @@
 
       const why = document.createElement("p");
       why.className = "mb-0 text-secondary";
-      why.textContent = job.why;
+      const fit = document.createElement("strong");
+      fit.textContent = (FIT_LABEL[job.match] || job.match) + ": ";
+      why.append(fit, document.createTextNode(job.why));
 
-      body.append(eyebrow, title, meta, why);
-      if (readAt) {
-        const note = document.createElement("div");
-        note.className = "read-stamp small mt-2";
-        note.textContent = "Read " + readStamp(readAt);
-        body.appendChild(note);
-      }
+      body.append(eyebrow, title, place, meta, why);
 
       const actions = document.createElement("div");
       actions.className = "d-flex align-items-center gap-2 flex-shrink-0";
-      const link = viewJobLink(job, archived);
-      link.classList.add("flex-grow-1", "flex-sm-grow-0");
-      actions.append(link, iconButton(job, archived));
+      if (mode === "applied") {
+        const resume = outlineButton("View resume", "bi bi-file-earmark-text");
+        resume.classList.add("btn-view-resume");
+        if (appliedRecord && appliedRecord.resumeName) {
+          resume.addEventListener("click", () => openResume(job));
+        } else {
+          resume.disabled = true;
+        }
+        actions.append(resume, iconButton(job, false));
+      } else if (mode === "archive") {
+        actions.append(iconButton(job, true));
+      } else {
+        const apply = outlineButton("Mark as applied", "bi bi-check-lg");
+        apply.classList.add("btn-mark-applied");
+        apply.addEventListener("click", () => openApplyModal(job));
+        actions.append(apply, iconButton(job, false));
+      }
 
       row.append(body, actions);
-      item.append(rating, row);
+      item.appendChild(row);
       return item;
     }
 
-    function showList(listId, emptyId, items, archived, read) {
+    function showList(listId, emptyId, items, mode, read, appliedRecords, choices) {
       const list = document.getElementById(listId);
-      list.replaceChildren(...items.map((job) => listing(job, archived, read[job.apply])));
+      list.replaceChildren(...items.map((job) => listing(job, mode, read[job.apply], appliedRecords[job.apply], choices[job.apply])));
+      if (!emptyId) return;
       const empty = items.length === 0;
       list.classList.toggle("d-none", empty);
       document.getElementById(emptyId).classList.toggle("d-none", !empty);
@@ -301,18 +601,39 @@
     function render() {
       const choices = loadChoices();
       const read = loadRead();
+      const appliedRecords = loadApplied();
+      const applied = [];
       const active = [];
       const archive = [];
       jobs.forEach((job) => {
         const choice = choices[job.apply];
-        const archived = choice === "archived" || (choice !== "restored" && isOld(job));
-        (archived ? archive : active).push(job);
+        const record = appliedRecords[job.apply];
+        if (isArchivedChoice(choice) || (!record && !isRestored(choice) && isOld(job))) archive.push(job);
+        else if (record) applied.push(job);
+        else active.push(job);
       });
+      applied.sort((a, b) => appliedRecords[b.apply].appliedOn.localeCompare(appliedRecords[a.apply].appliedOn));
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
-      showList("active-list", "active-empty", active, false, read);
-      showList("archive-list", "archive-empty", archive, true, read);
+      document.getElementById("applied").classList.toggle("d-none", applied.length === 0);
+      showList("applied-list", null, applied, "applied", read, appliedRecords, choices);
+      showList("active-list", "active-empty", active, "active", read, appliedRecords, choices);
+      showList("archive-list", "archive-empty", archive, "archive", read, appliedRecords, choices);
     }
+
+    document.getElementById("apply-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!pendingJob) return;
+      const appliedOn = document.getElementById("applied-on").value;
+      const file = document.getElementById("resume-file").files[0];
+      const records = loadApplied();
+      records[pendingJob.apply] = { appliedOn, resumeName: file ? file.name : "" };
+      saveApplied(records);
+      if (file) await saveResume(pendingJob.apply, file);
+      bootstrap.Modal.getInstance(document.getElementById("apply-modal")).hide();
+      pendingJob = null;
+      render();
+    });
 
     render();
   </script>
