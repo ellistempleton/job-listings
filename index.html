@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job listings</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd6c8;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+      --medium: #1d6b45;
+      --low: #8a5a12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    p.note {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+    .wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    tr:last-child td { border-bottom: 0; }
+    a { color: #184e86; }
+    .match { font-weight: 650; }
+    .match.Medium { color: var(--medium); }
+    .match.Low { color: var(--low); }
+    .match.High { color: #0f4c81; }
+    .why { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
+    #empty { display: none; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Job listings</h1>
+    <p class="note">Newest first. On the same date, a higher match comes first. Listings older than 2 weeks are removed.</p>
+    <p id="empty">No listings from the last 2 weeks.</p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Pay</th>
+            <th>Posted</th>
+            <th>Apply</th>
+            <th>Match</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    const MATCH_RANK = { High: 3, Medium: 2, Low: 1 };
+    const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    const jobs = [
+      {
+        company: "City of Delavan",
+        title: "Treasurer / Utility Billing Supervisor",
+        location: "Delavan, WI",
+        pay: "$77,527.98–$81,886.60 a year",
+        postedAt: "2026-12-01T14:28:42Z",
+        apply: "https://delavan.rja.revize.com/forms/3286",
+        match: "Low",
+        why: "Requires municipal finance experience."
+      },
+      {
+        company: "HUB International",
+        title: "Personal Lines Client Service Representative",
+        location: "Delavan, WI",
+        pay: "Not stated",
+        postedAt: "2026-12-01T06:00:00Z",
+        apply: "https://careers.hubinternational.com/us/en/apply?jobSeqNo=HULHICUSR0039824EXTERNALENUS",
+        match: "Medium",
+        why: "Full-time office role in Delavan. Pay is not stated, and an insurance license is required within 90 days."
+      },
+      {
+        company: "Crisis24",
+        title: "Timekeeping and Scheduling Specialist",
+        location: "Virtual; DFW Airport, TX address listed",
+        pay: "$26.25–$28.85 an hour",
+        postedAt: "2026-12-01T06:00:00Z",
+        apply: "https://jobs.dayforcehcm.com/en-US/crisis24/CANDIDATEPORTAL/jobs/25621",
+        match: "Low",
+        why: "Requires payroll or timekeeping experience. Hours are 9:00 a.m.–5:00 p.m. Pacific."
+      },
+      {
+        company: "SpaceX",
+        title: "AI Tutor, Writing — Temporary",
+        location: "Remote, United States",
+        pay: "$35–$75 an hour",
+        postedAt: "2026-12-01T03:00:07Z",
+        apply: "https://boards.greenhouse.io/spacex/jobs/8946337002",
+        match: "Medium",
+        why: "Writing work fits an English background. Full-time is preferred, not guaranteed, and the term is 6 months."
+      }
+    ];
+
+    function age(iso) {
+      const ms = Date.now() - new Date(iso).getTime();
+      const minutes = Math.floor(ms / 60000);
+      if (minutes < 60) {
+        const n = Math.max(minutes, 0);
+        return n + (n === 1 ? " minute ago" : " minutes ago");
+      }
+      const hours = Math.floor(ms / 3600000);
+      if (hours < 48) return hours + (hours === 1 ? " hour ago" : " hours ago");
+      const days = Math.floor(hours / 24);
+      return days + (days === 1 ? " day ago" : " days ago");
+    }
+
+    function dayKey(iso) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Chicago",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(iso));
+    }
+
+    const now = Date.now();
+    const visible = jobs
+      .filter((job) => now - new Date(job.postedAt).getTime() <= TWO_WEEKS)
+      .sort((a, b) => {
+        const byDay = dayKey(b.postedAt).localeCompare(dayKey(a.postedAt));
+        if (byDay !== 0) return byDay;
+        const byMatch = MATCH_RANK[b.match] - MATCH_RANK[a.match];
+        if (byMatch !== 0) return byMatch;
+        return new Date(b.postedAt) - new Date(a.postedAt);
+      });
+
+    const body = document.getElementById("rows");
+    const table = document.querySelector("table");
+    const empty = document.getElementById("empty");
+    if (!visible.length) {
+      table.hidden = true;
+      empty.style.display = "block";
+    }
+    for (const job of visible) {
+      const row = document.createElement("tr");
+      const cells = [
+        job.company,
+        job.title,
+        job.location,
+        job.pay,
+        age(job.postedAt)
+      ];
+      for (const text of cells) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        row.appendChild(td);
+      }
+      const apply = document.createElement("td");
+      const link = document.createElement("a");
+      link.href = job.apply;
+      link.textContent = "Apply";
+      link.rel = "noopener";
+      apply.appendChild(link);
+      row.appendChild(apply);
+      const match = document.createElement("td");
+      const label = document.createElement("span");
+      label.className = "match " + job.match;
+      label.textContent = job.match;
+      const why = document.createElement("span");
+      why.className = "why";
+      why.textContent = job.why;
+      match.append(label, why);
+      row.appendChild(match);
+      body.appendChild(row);
+    }
+  </script>
+</body>
+</html>
