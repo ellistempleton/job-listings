@@ -10,8 +10,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     .page-title { font-weight: 700; }
-    #sync-note .btn-link { font-size: inherit; text-decoration: underline; }
     main h2.h4 { font-weight: 700; }
+    #applied-count, #openings-count, #archive-count { font-weight: 400; }
     .heading-applied { color: #3d7a56; }
     .heading-archive { color: #495057; }
     .eyebrow {
@@ -270,10 +270,7 @@
 <body class="bg-body-tertiary">
   <main class="container py-4 py-lg-5" style="max-width: 40rem">
     <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
-    <div class="mb-5">
-      <p class="text-secondary mb-0">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a job will automatically move to the Archive. After 3 days in the Archive, it gets devoured by the Nothing.</p>
-      <p id="sync-note" class="text-secondary small mt-2 mb-0 d-none"><span id="sync-note-text">Changes on this browser are not reaching your other devices yet.</span> <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="sync-setup">Connect this browser</button></p>
-    </div>
+    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a job will automatically move to the Archive. After 3 days in the Archive, it gets devoured by the Nothing.</p>
 
     <section class="mb-5 d-none" id="applied">
       <h2 class="h4 mb-3 heading-applied">Applied <span id="applied-count"></span></h2>
@@ -311,26 +308,6 @@
             <input class="d-none" type="file" id="attach-resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
             <p id="resume-error" class="text-danger small d-none mt-2 mb-0"></p>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal fade" id="sync-modal" tabindex="-1" aria-labelledby="sync-modal-label" aria-hidden="true">
-    <div class="modal-dialog">
-      <form class="modal-content" id="sync-form">
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="sync-modal-label">Connect this browser</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <p>Paste a GitHub token that can edit ellistempleton/jobs-for-jess. It stays in this browser. Use the same token on your computer and your phone.</p>
-          <label class="form-label" for="github-token">GitHub token</label>
-          <input class="form-control" type="password" id="github-token" autocomplete="off" spellcheck="false" required>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -454,14 +431,9 @@
         why: "Full-time remote position with health coverage, paid time off, and a 401(k). A bachelor’s degree is required, and recent graduates are welcome."
       }
     ];
-    const TOKEN_KEY = "jobs-for-jess-github-token";
-    const REPO_API = "https://api.github.com/repos/ellistempleton/jobs-for-jess/contents/";
     let pendingJob = null;
     let choices = loadJson(STORE);
     let appliedRecords = loadJson(APPLIED_STORE);
-    let publishedJson = "";
-    let publishChain = Promise.resolve();
-    const pendingFiles = {};
 
     function loadJson(key) {
       try {
@@ -543,7 +515,6 @@
 
     function persist() {
       writeLocal();
-      queuePublish();
     }
 
     function mergeChoices(remoteChoices, localChoices) {
@@ -582,60 +553,6 @@
       return merged;
     }
 
-    function token() {
-      return localStorage.getItem(TOKEN_KEY) || "";
-    }
-
-    function setSyncNote(text, showButton) {
-      document.getElementById("sync-note-text").textContent = text;
-      document.getElementById("sync-setup").classList.toggle("d-none", !showButton);
-      document.getElementById("sync-note").classList.remove("d-none");
-    }
-
-    function updateSyncNote() {
-      if (token()) {
-        document.getElementById("sync-note").classList.add("d-none");
-        return;
-      }
-      setSyncNote("Changes on this browser are not reaching your other devices yet.", true);
-    }
-
-    function forgetToken() {
-      localStorage.removeItem(TOKEN_KEY);
-      updateSyncNote();
-    }
-
-    function bytesToBase64(bytes) {
-      let binary = "";
-      const size = 8192;
-      for (let i = 0; i < bytes.length; i += size) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + size));
-      }
-      return btoa(binary);
-    }
-
-    function base64ToUtf8(value) {
-      const binary = atob(value.replace(/\s/g, ""));
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    function utf8ToBase64(value) {
-      return bytesToBase64(new TextEncoder().encode(value));
-    }
-
-    async function fileToBase64(file) {
-      return bytesToBase64(new Uint8Array(await file.arrayBuffer()));
-    }
-
-    async function resumePathFor(key, name) {
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
-      const hex = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
-      const ext = ((name || "bin").split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
-      return "resumes/" + hex + "." + ext;
-    }
-
     function resumeDb() {
       return new Promise((resolve, reject) => {
         const request = indexedDB.open("jobs-for-jess", 1);
@@ -664,81 +581,6 @@
       });
     }
 
-    async function attachLocalResumes() {
-      const keys = Object.keys(appliedRecords);
-      for (let i = 0; i < keys.length; i++) {
-        const record = appliedRecords[keys[i]];
-        if (!record.resumeName || record.resumeUploaded) continue;
-        const file = await loadResume(keys[i]);
-        if (!file || file.size > 900000) continue;
-        record.resumePath = record.resumePath || await resumePathFor(keys[i], file.name || record.resumeName);
-        pendingFiles[record.resumePath] = await fileToBase64(file);
-      }
-    }
-
-    async function github(path, options) {
-      const headers = {
-        Authorization: "Bearer " + token(),
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      };
-      if (options.body) headers["Content-Type"] = "application/json";
-      return fetch(REPO_API + path, {
-        method: options.method || "GET",
-        headers: headers,
-        body: options.body ? JSON.stringify(options.body) : undefined,
-        cache: "no-store"
-      });
-    }
-
-    async function putGitFile(path, base64, message, unchangedText) {
-      let sha = "";
-      const current = await github(path, {});
-      if (current.status === 401) return 401;
-      if (current.ok) {
-        const payload = await current.json();
-        sha = payload.sha || "";
-        if (unchangedText && payload.content && base64ToUtf8(payload.content) === unchangedText) return 200;
-      } else if (current.status !== 404) {
-        return current.status;
-      }
-      const put = await github(path, {
-        method: "PUT",
-        body: { message: message, content: base64, sha: sha || undefined, branch: "main" }
-      });
-      return put.status;
-    }
-
-    async function publishState(attempt) {
-      if (!token()) return;
-      if (Object.keys(pendingFiles).length === 0 && stateBody() === publishedJson) return;
-      const paths = Object.keys(pendingFiles);
-      for (let i = 0; i < paths.length; i++) {
-        const status = await putGitFile(paths[i], pendingFiles[paths[i]], "Save a resume");
-        if (status === 401) return forgetToken();
-        if (status === 409 && attempt < 1) return publishState(attempt + 1);
-        if (status < 200 || status >= 300) return setSyncNote("Couldn't save to the site.", true);
-      }
-      paths.forEach((path) => {
-        Object.keys(appliedRecords).forEach((key) => {
-          if (appliedRecords[key].resumePath === path) appliedRecords[key].resumeUploaded = true;
-        });
-      });
-      const body = stateBody();
-      const status = await putGitFile("state.json", utf8ToBase64(body), "Save the archive and applications", body);
-      if (status === 401) return forgetToken();
-      if (status === 409 && attempt < 1) return publishState(attempt + 1);
-      if (status < 200 || status >= 300) return setSyncNote("Couldn't save to the site.", true);
-      publishedJson = body;
-      paths.forEach((path) => delete pendingFiles[path]);
-      writeLocal();
-      updateSyncNote();
-    }
-
-    function queuePublish() {
-      publishChain = publishChain.then(() => publishState(0)).catch(() => setSyncNote("Couldn't save to the site.", true));
-    }
-
     async function loadSharedState() {
       let remote = null;
       try {
@@ -751,11 +593,8 @@
         choices = mergeChoices(remote.choices || {}, loadJson(STORE));
         appliedRecords = mergeApplied(remote.applied || {}, loadJson(APPLIED_STORE));
       }
-      await attachLocalResumes();
-      if (remote && stateBody() === canonical(remote) && Object.keys(pendingFiles).length === 0) publishedJson = stateBody();
       persist();
       render();
-      updateSyncNote();
     }
 
     async function openResume(job) {
@@ -945,10 +784,7 @@
       }
       const existing = tidyApplied(appliedRecords[job.apply]);
       existing.resumeName = file.name;
-      existing.resumePath = await resumePathFor(job.apply, file.name);
-      existing.resumeUploaded = false;
       existing.savedAt = new Date().toISOString();
-      pendingFiles[existing.resumePath] = await fileToBase64(file);
       await saveResume(job.apply, file);
       appliedRecords[job.apply] = existing;
       persist();
@@ -1170,9 +1006,6 @@
           return;
         }
         existing.resumeName = file.name;
-        existing.resumePath = await resumePathFor(pendingJob.apply, file.name);
-        existing.resumeUploaded = false;
-        pendingFiles[existing.resumePath] = await fileToBase64(file);
         await saveResume(pendingJob.apply, file);
       }
       appliedRecords[pendingJob.apply] = existing;
@@ -1192,24 +1025,6 @@
       await saveAttachedResume(job, file);
     });
 
-    document.getElementById("sync-setup").addEventListener("click", () => {
-      document.getElementById("github-token").value = "";
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("sync-modal")).show();
-    });
-
-    document.getElementById("sync-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const value = document.getElementById("github-token").value.trim();
-      if (!value) return;
-      localStorage.setItem(TOKEN_KEY, value);
-      document.getElementById("github-token").value = "";
-      bootstrap.Modal.getInstance(document.getElementById("sync-modal")).hide();
-      publishedJson = "";
-      updateSyncNote();
-      attachLocalResumes().then(() => persist());
-    });
-
-    updateSyncNote();
     loadSharedState();
   </script>
 </body>
