@@ -10,6 +10,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     .page-title { font-weight: 700; }
+    #sync-note .btn-link { font-size: inherit; text-decoration: underline; }
     main h2.h4 { font-weight: 700; }
     .heading-applied { color: #3d7a56; }
     .heading-archive { color: #495057; }
@@ -38,12 +39,50 @@
       line-height: 1;
       margin-bottom: 0.15rem;
     }
-    #active-list, #applied-list { --bs-list-group-bg: transparent; }
-    #active-list {
-      border-radius: 0.5rem;
-      box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.425), 0 0 22px 6px rgba(147, 197, 253, 0.275);
+    .listing-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
-    .listing:not(.is-archived) { background-color: #fff; }
+    .listing {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(33, 37, 41, 0.08);
+      border-radius: 0.75rem;
+      background-color: #fff;
+      touch-action: pan-y;
+    }
+    #active-list .listing {
+      border-color: rgba(147, 197, 253, 0.9);
+      box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.35), 0 10px 18px rgba(147, 197, 253, 0.22);
+    }
+    .listing.can-swipe { background-color: #495057; }
+    .listing-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      padding-right: 1.25rem;
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      font-weight: 600;
+    }
+    .listing-reveal i,
+    .listing-reveal i::before {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+    }
+    .listing-face {
+      position: relative;
+      z-index: 1;
+      padding: 1.5rem;
+      background-color: #fff;
+    }
+    .listing.is-swiping .listing-face { transition: none; }
+    .listing.is-swiping { user-select: none; }
+    .listing-face { transition: transform 0.18s ease; }
     .btn-mark-applied {
       color: #3d7a56 !important;
       border-color: #9dccb0 !important;
@@ -63,11 +102,12 @@
       background-color: #e6eaee;
     }
     .listing.is-applied {
-      background-color: #f3faf6;
       border: 1px solid #b7d7c4;
-      border-radius: 0.5rem;
-      margin-bottom: 0.75rem;
+      border-radius: 0.75rem;
     }
+    .listing.is-applied .listing-face { background-color: #f3faf6; }
+    .listing.is-archived { background-color: var(--bs-secondary-bg); }
+    .listing.is-archived .listing-face { background-color: transparent; }
     .listing.is-archived,
     .listing.is-archived .job-title,
     .listing.is-archived .eyebrow,
@@ -174,6 +214,26 @@
       background-color: #2c6144 !important;
       border-color: #2c6144 !important;
     }
+    #applied .listing .btn-attach-resume,
+    #applied .listing .btn-attach-resume i,
+    #applied .listing .btn-attach-resume i::before {
+      color: #6c757d !important;
+      -webkit-text-fill-color: #6c757d !important;
+      background-color: #f1f3f5 !important;
+      border-color: #ced4da !important;
+      opacity: 1;
+    }
+    #applied .listing .btn-attach-resume:hover,
+    #applied .listing .btn-attach-resume:focus,
+    #applied .listing .btn-attach-resume:hover i,
+    #applied .listing .btn-attach-resume:focus i,
+    #applied .listing .btn-attach-resume:hover i::before,
+    #applied .listing .btn-attach-resume:focus i::before {
+      color: #495057 !important;
+      -webkit-text-fill-color: #495057 !important;
+      background-color: #e6eaee !important;
+      border-color: #ced4da !important;
+    }
     #active-list .btn-trash,
     #applied .listing .btn-trash {
       border-color: #ced4da !important;
@@ -210,22 +270,25 @@
 <body class="bg-body-tertiary">
   <main class="container py-4 py-lg-5" style="max-width: 40rem">
     <h1 class="page-title h2 mb-3">Jobs for Jess</h1>
-    <p class="text-secondary mb-5">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a job will automatically move to the Archive. After 3 days in the Archive, it gets devoured by the Nothing.</p>
+    <div class="mb-5">
+      <p class="text-secondary mb-0">The sooner you apply after a job is posted, the better your odds. After 2 weeks, a job will automatically move to the Archive. After 3 days in the Archive, it gets devoured by the Nothing.</p>
+      <p id="sync-note" class="text-secondary small mt-2 mb-0 d-none"><span id="sync-note-text">Changes on this browser are not reaching your other devices yet.</span> <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="sync-setup">Connect this browser</button></p>
+    </div>
 
     <section class="mb-5 d-none" id="applied">
-      <h2 class="h4 mb-3 heading-applied">Applied</h2>
-      <div id="applied-list" class="list-group"></div>
+      <h2 class="h4 mb-3 heading-applied">Applied <span id="applied-count"></span></h2>
+      <div id="applied-list" class="listing-stack"></div>
     </section>
 
-    <h2 class="h4 mb-1">Openings</h2>
+    <h2 class="h4 mb-1">Openings <span id="openings-count"></span></h2>
     <p id="last-scan" class="text-secondary small mb-3">Last scan Dec 2, 2026, 1:51 AM</p>
     <p id="active-empty" class="text-secondary d-none">None. Zip. Zero. Nada.</p>
-    <div id="active-list" class="list-group"></div>
+    <div id="active-list" class="listing-stack"></div>
 
     <section class="mt-5 pt-2" id="archive">
-      <h2 class="h4 mb-3 heading-archive">Archive</h2>
+      <h2 class="h4 mb-3 heading-archive">Archive <span id="archive-count"></span></h2>
       <p id="archive-empty" class="text-secondary d-none">Nothing archived.</p>
-      <div id="archive-list" class="list-group"></div>
+      <div id="archive-list" class="listing-stack"></div>
     </section>
   </main>
 
@@ -245,7 +308,29 @@
           <div>
             <label class="form-label" for="resume-file">Resume</label>
             <input class="form-control" type="file" id="resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <input class="d-none" type="file" id="attach-resume-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <p id="resume-error" class="text-danger small d-none mt-2 mb-0"></p>
           </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="sync-modal" tabindex="-1" aria-labelledby="sync-modal-label" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="sync-form">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="sync-modal-label">Connect this browser</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Paste a GitHub token that can edit ellistempleton/jobs-for-jess. It stays in this browser. Use the same token on your computer and your phone.</p>
+          <label class="form-label" for="github-token">GitHub token</label>
+          <input class="form-control" type="password" id="github-token" autocomplete="off" spellcheck="false" required>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -369,7 +454,14 @@
         why: "Full-time remote position with health coverage, paid time off, and a 401(k). A bachelor’s degree is required, and recent graduates are welcome."
       }
     ];
+    const TOKEN_KEY = "jobs-for-jess-github-token";
+    const REPO_API = "https://api.github.com/repos/ellistempleton/jobs-for-jess/contents/";
     let pendingJob = null;
+    let choices = loadJson(STORE);
+    let appliedRecords = loadJson(APPLIED_STORE);
+    let publishedJson = "";
+    let publishChain = Promise.resolve();
+    const pendingFiles = {};
 
     function loadJson(key) {
       try {
@@ -380,19 +472,168 @@
     }
 
     function loadChoices() {
-      return loadJson(STORE);
+      return choices;
     }
 
-    function saveChoices(choices) {
-      localStorage.setItem(STORE, JSON.stringify(choices));
+    function saveChoices(next) {
+      choices = next;
+      persist();
     }
 
     function loadApplied() {
-      return loadJson(APPLIED_STORE);
+      return appliedRecords;
     }
 
     function saveApplied(records) {
-      localStorage.setItem(APPLIED_STORE, JSON.stringify(records));
+      appliedRecords = records;
+      persist();
+    }
+
+    function tidyApplied(record) {
+      record = record || {};
+      return {
+        appliedOn: record.appliedOn || "",
+        resumeName: record.resumeName || "",
+        resumePath: record.resumePath || "",
+        resumeUploaded: Boolean(record.resumeUploaded),
+        savedAt: record.savedAt || ""
+      };
+    }
+
+    function stable(value) {
+      if (Array.isArray(value)) return value.map(stable);
+      if (value && typeof value === "object") {
+        const sorted = {};
+        Object.keys(value).sort().forEach((key) => {
+          sorted[key] = stable(value[key]);
+        });
+        return sorted;
+      }
+      return value;
+    }
+
+    function statePayload() {
+      const applied = {};
+      Object.keys(appliedRecords).sort().forEach((key) => {
+        applied[key] = tidyApplied(appliedRecords[key]);
+      });
+      return stable({ choices: choices, applied: applied });
+    }
+
+    function stateBody() {
+      return JSON.stringify(statePayload(), null, 2) + "\n";
+    }
+
+    function canonical(data) {
+      const applied = {};
+      Object.keys(data.applied || {}).sort().forEach((key) => {
+        applied[key] = tidyApplied(data.applied[key]);
+      });
+      return JSON.stringify(stable({ choices: data.choices || {}, applied: applied }), null, 2) + "\n";
+    }
+
+    function writeLocal() {
+      const compact = {};
+      Object.keys(appliedRecords).forEach((key) => {
+        compact[key] = tidyApplied(appliedRecords[key]);
+      });
+      localStorage.setItem(STORE, JSON.stringify(choices));
+      localStorage.setItem(APPLIED_STORE, JSON.stringify(compact));
+    }
+
+    function persist() {
+      writeLocal();
+      queuePublish();
+    }
+
+    function mergeChoices(remoteChoices, localChoices) {
+      const merged = Object.assign({}, remoteChoices);
+      Object.keys(localChoices).forEach((key) => {
+        const localChoice = localChoices[key];
+        const remoteChoice = merged[key];
+        const localTime = localChoice && localChoice.at ? new Date(localChoice.at).getTime() : 0;
+        const remoteTime = remoteChoice && remoteChoice.at ? new Date(remoteChoice.at).getTime() : 0;
+        if (remoteChoice && localTime < remoteTime) return;
+        merged[key] = localChoice;
+      });
+      return merged;
+    }
+
+    function mergeApplied(remoteApplied, localApplied) {
+      const merged = {};
+      Object.keys(remoteApplied).forEach((key) => {
+        merged[key] = tidyApplied(remoteApplied[key]);
+      });
+      Object.keys(localApplied).forEach((key) => {
+        const remoteRecord = merged[key] || {};
+        const localRecord = localApplied[key] || {};
+        const localTime = Date.parse(localRecord.savedAt || "") || 0;
+        const remoteTime = Date.parse(remoteRecord.savedAt || "") || 0;
+        const newer = localTime >= remoteTime ? localRecord : remoteRecord;
+        const older = newer === localRecord ? remoteRecord : localRecord;
+        merged[key] = tidyApplied({
+          appliedOn: newer.appliedOn || older.appliedOn,
+          resumeName: newer.resumeName || older.resumeName,
+          resumePath: newer.resumePath || older.resumePath,
+          resumeUploaded: newer.resumeUploaded || older.resumeUploaded,
+          savedAt: newer.savedAt || older.savedAt
+        });
+      });
+      return merged;
+    }
+
+    function token() {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setSyncNote(text, showButton) {
+      document.getElementById("sync-note-text").textContent = text;
+      document.getElementById("sync-setup").classList.toggle("d-none", !showButton);
+      document.getElementById("sync-note").classList.remove("d-none");
+    }
+
+    function updateSyncNote() {
+      if (token()) {
+        document.getElementById("sync-note").classList.add("d-none");
+        return;
+      }
+      setSyncNote("Changes on this browser are not reaching your other devices yet.", true);
+    }
+
+    function forgetToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      updateSyncNote();
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      const size = 8192;
+      for (let i = 0; i < bytes.length; i += size) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + size));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(value) {
+      const binary = atob(value.replace(/\s/g, ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function utf8ToBase64(value) {
+      return bytesToBase64(new TextEncoder().encode(value));
+    }
+
+    async function fileToBase64(file) {
+      return bytesToBase64(new Uint8Array(await file.arrayBuffer()));
+    }
+
+    async function resumePathFor(key, name) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+      const hex = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      const ext = ((name || "bin").split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+      return "resumes/" + hex + "." + ext;
     }
 
     function resumeDb() {
@@ -423,8 +664,107 @@
       });
     }
 
+    async function attachLocalResumes() {
+      const keys = Object.keys(appliedRecords);
+      for (let i = 0; i < keys.length; i++) {
+        const record = appliedRecords[keys[i]];
+        if (!record.resumeName || record.resumeUploaded) continue;
+        const file = await loadResume(keys[i]);
+        if (!file || file.size > 900000) continue;
+        record.resumePath = record.resumePath || await resumePathFor(keys[i], file.name || record.resumeName);
+        pendingFiles[record.resumePath] = await fileToBase64(file);
+      }
+    }
+
+    async function github(path, options) {
+      const headers = {
+        Authorization: "Bearer " + token(),
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+      if (options.body) headers["Content-Type"] = "application/json";
+      return fetch(REPO_API + path, {
+        method: options.method || "GET",
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        cache: "no-store"
+      });
+    }
+
+    async function putGitFile(path, base64, message, unchangedText) {
+      let sha = "";
+      const current = await github(path, {});
+      if (current.status === 401) return 401;
+      if (current.ok) {
+        const payload = await current.json();
+        sha = payload.sha || "";
+        if (unchangedText && payload.content && base64ToUtf8(payload.content) === unchangedText) return 200;
+      } else if (current.status !== 404) {
+        return current.status;
+      }
+      const put = await github(path, {
+        method: "PUT",
+        body: { message: message, content: base64, sha: sha || undefined, branch: "main" }
+      });
+      return put.status;
+    }
+
+    async function publishState(attempt) {
+      if (!token()) return;
+      if (Object.keys(pendingFiles).length === 0 && stateBody() === publishedJson) return;
+      const paths = Object.keys(pendingFiles);
+      for (let i = 0; i < paths.length; i++) {
+        const status = await putGitFile(paths[i], pendingFiles[paths[i]], "Save a resume");
+        if (status === 401) return forgetToken();
+        if (status === 409 && attempt < 1) return publishState(attempt + 1);
+        if (status < 200 || status >= 300) return setSyncNote("Couldn't save to the site.", true);
+      }
+      paths.forEach((path) => {
+        Object.keys(appliedRecords).forEach((key) => {
+          if (appliedRecords[key].resumePath === path) appliedRecords[key].resumeUploaded = true;
+        });
+      });
+      const body = stateBody();
+      const status = await putGitFile("state.json", utf8ToBase64(body), "Save the archive and applications", body);
+      if (status === 401) return forgetToken();
+      if (status === 409 && attempt < 1) return publishState(attempt + 1);
+      if (status < 200 || status >= 300) return setSyncNote("Couldn't save to the site.", true);
+      publishedJson = body;
+      paths.forEach((path) => delete pendingFiles[path]);
+      writeLocal();
+      updateSyncNote();
+    }
+
+    function queuePublish() {
+      publishChain = publishChain.then(() => publishState(0)).catch(() => setSyncNote("Couldn't save to the site.", true));
+    }
+
+    async function loadSharedState() {
+      let remote = null;
+      try {
+        const response = await fetch("state.json?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        if (response.ok) remote = await response.json();
+      } catch (error) {
+        remote = null;
+      }
+      if (remote) {
+        choices = mergeChoices(remote.choices || {}, loadJson(STORE));
+        appliedRecords = mergeApplied(remote.applied || {}, loadJson(APPLIED_STORE));
+      }
+      await attachLocalResumes();
+      if (remote && stateBody() === canonical(remote) && Object.keys(pendingFiles).length === 0) publishedJson = stateBody();
+      persist();
+      render();
+      updateSyncNote();
+    }
+
     async function openResume(job) {
-      const file = await loadResume(job.apply);
+      const record = appliedRecords[job.apply] || {};
+      let file = await loadResume(job.apply);
+      if (!file && record.resumePath) {
+        const response = await fetch(record.resumePath + "?t=" + Date.now(), { cache: "no-store" });
+        if (response.ok) file = await response.blob();
+      }
       if (!file) return;
       const url = URL.createObjectURL(file);
       window.open(url, "_blank", "noopener");
@@ -520,9 +860,10 @@
 
     function setChoice(job, value) {
       const choices = loadChoices();
-      choices[job.apply] = value === "archived"
-        ? { status: "archived", at: new Date().toISOString() }
-        : "restored";
+      choices[job.apply] = {
+        status: value === "archived" ? "archived" : "restored",
+        at: new Date().toISOString()
+      };
       saveChoices(choices);
       render();
     }
@@ -581,7 +922,37 @@
       date.max = today;
       date.value = today;
       document.getElementById("resume-file").value = "";
+      document.getElementById("resume-error").classList.add("d-none");
       bootstrap.Modal.getOrCreateInstance(document.getElementById("apply-modal")).show();
+    }
+
+    let attachJob = null;
+
+    function chooseResume(job) {
+      attachJob = job;
+      const input = document.getElementById("attach-resume-file");
+      input.value = "";
+      input.click();
+    }
+
+    async function saveAttachedResume(job, file) {
+      if (file.size > 900000) {
+        openApplyModal(job);
+        const error = document.getElementById("resume-error");
+        error.textContent = "That resume is too big to save on the site. Use a PDF under 900 KB.";
+        error.classList.remove("d-none");
+        return;
+      }
+      const existing = tidyApplied(appliedRecords[job.apply]);
+      existing.resumeName = file.name;
+      existing.resumePath = await resumePathFor(job.apply, file.name);
+      existing.resumeUploaded = false;
+      existing.savedAt = new Date().toISOString();
+      pendingFiles[existing.resumePath] = await fileToBase64(file);
+      await saveResume(job.apply, file);
+      appliedRecords[job.apply] = existing;
+      persist();
+      render();
     }
 
     function eyebrowLabel(job, mode, appliedRecord, choice) {
@@ -596,10 +967,72 @@
       return archived;
     }
 
+    function enableSwipe(item, job) {
+      const face = item.querySelector(".listing-face");
+      let startX = 0;
+      let startY = 0;
+      let dx = 0;
+      let tracking = false;
+      let swiping = false;
+
+      function reset() {
+        tracking = false;
+        swiping = false;
+        item.classList.remove("is-swiping");
+        face.style.transform = "";
+      }
+
+      item.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || event.target.closest("a, button, input, textarea")) return;
+        tracking = true;
+        swiping = false;
+        dx = 0;
+        startX = event.clientX;
+        startY = event.clientY;
+      });
+
+      item.addEventListener("pointermove", (event) => {
+        if (!tracking) return;
+        const moveX = event.clientX - startX;
+        const moveY = event.clientY - startY;
+        if (!swiping) {
+          if (Math.abs(moveX) < 10 && Math.abs(moveY) < 10) return;
+          if (moveX >= 0 || Math.abs(moveY) > Math.abs(moveX)) {
+            tracking = false;
+            return;
+          }
+          swiping = true;
+          item.classList.add("is-swiping");
+          item.setPointerCapture(event.pointerId);
+        }
+        dx = Math.min(0, moveX);
+        face.style.transform = "translateX(" + dx + "px)";
+        event.preventDefault();
+      });
+
+      function finish(event) {
+        if (!tracking) return;
+        const passed = swiping && -dx >= Math.max(88, item.offsetWidth * 0.34);
+        if (item.hasPointerCapture && event && item.hasPointerCapture(event.pointerId)) {
+          item.releasePointerCapture(event.pointerId);
+        }
+        if (!passed) {
+          reset();
+          return;
+        }
+        item.classList.remove("is-swiping");
+        face.style.transform = "translateX(-100%)";
+        window.setTimeout(() => setChoice(job, "archived"), 140);
+      }
+
+      item.addEventListener("pointerup", finish);
+      item.addEventListener("pointercancel", () => { if (tracking) reset(); });
+    }
+
     function listing(job, mode, appliedRecord, choice) {
       const archived = mode === "archive";
       const item = document.createElement("article");
-      item.className = "listing list-group-item p-4" + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : "");
+      item.className = "listing" + (mode === "applied" ? " is-applied" : "") + (archived ? " is-archived bg-body-secondary text-body-secondary" : " can-swipe");
 
       const logo = document.createElement("img");
       logo.className = "company-logo";
@@ -647,13 +1080,10 @@
       const actions = document.createElement("div");
       actions.className = "listing-actions d-flex align-items-center gap-2 flex-shrink-0";
       if (mode === "applied") {
-        const resume = outlineButton("View resume", "bi bi-file-earmark-text");
-        resume.classList.add("btn-view-resume");
-        if (appliedRecord && appliedRecord.resumeName) {
-          resume.addEventListener("click", () => openResume(job));
-        } else {
-          resume.disabled = true;
-        }
+        const hasFile = appliedRecord && appliedRecord.resumeName;
+        const resume = outlineButton(hasFile ? "View resume" : "Attach resume", hasFile ? "bi bi-file-earmark-text" : "bi bi-paperclip");
+        resume.classList.add(hasFile ? "btn-view-resume" : "btn-attach-resume");
+        resume.addEventListener("click", () => hasFile ? openResume(job) : chooseResume(job));
         actions.append(resume, iconButton(job, false));
       } else if (mode === "archive") {
         actions.append(iconButton(job, true));
@@ -667,7 +1097,23 @@
       const main = document.createElement("div");
       main.className = "listing-main";
       main.append(logo, copy, actions);
-      item.appendChild(main);
+
+      const face = document.createElement("div");
+      face.className = "listing-face";
+      face.appendChild(main);
+      if (!archived) {
+        const reveal = document.createElement("div");
+        reveal.className = "listing-reveal";
+        reveal.setAttribute("aria-hidden", "true");
+        const icon = document.createElement("i");
+        icon.className = "bi bi-trash";
+        icon.setAttribute("aria-hidden", "true");
+        reveal.append(icon, document.createTextNode("Archive"));
+        item.append(reveal, face);
+        enableSwipe(item, job);
+      } else {
+        item.appendChild(face);
+      }
       return item;
     }
 
@@ -700,6 +1146,9 @@
       active.sort(byDateThenMatch);
       archive.sort(byDateThenMatch);
       document.getElementById("applied").classList.toggle("d-none", applied.length === 0);
+      document.getElementById("applied-count").textContent = "(" + applied.length + ")";
+      document.getElementById("openings-count").textContent = "(" + active.length + ")";
+      document.getElementById("archive-count").textContent = "(" + archive.length + ")";
       showList("applied-list", null, applied, "applied", appliedRecords, choices);
       showList("active-list", "active-empty", active, "active", appliedRecords, choices);
       showList("archive-list", "archive-empty", archive, "archive", appliedRecords, choices);
@@ -710,16 +1159,58 @@
       if (!pendingJob) return;
       const appliedOn = document.getElementById("applied-on").value;
       const file = document.getElementById("resume-file").files[0];
-      const records = loadApplied();
-      records[pendingJob.apply] = { appliedOn, resumeName: file ? file.name : "" };
-      saveApplied(records);
-      if (file) await saveResume(pendingJob.apply, file);
+      const error = document.getElementById("resume-error");
+      const existing = tidyApplied(appliedRecords[pendingJob.apply]);
+      existing.appliedOn = appliedOn;
+      existing.savedAt = new Date().toISOString();
+      if (file) {
+        if (file.size > 900000) {
+          error.textContent = "That resume is too big to save on the site. Use a PDF under 900 KB.";
+          error.classList.remove("d-none");
+          return;
+        }
+        existing.resumeName = file.name;
+        existing.resumePath = await resumePathFor(pendingJob.apply, file.name);
+        existing.resumeUploaded = false;
+        pendingFiles[existing.resumePath] = await fileToBase64(file);
+        await saveResume(pendingJob.apply, file);
+      }
+      appliedRecords[pendingJob.apply] = existing;
+      persist();
       bootstrap.Modal.getInstance(document.getElementById("apply-modal")).hide();
       pendingJob = null;
       render();
     });
 
-    render();
+    document.getElementById("attach-resume-file").addEventListener("change", async () => {
+      const input = document.getElementById("attach-resume-file");
+      const file = input.files[0];
+      const job = attachJob;
+      attachJob = null;
+      input.value = "";
+      if (!file || !job) return;
+      await saveAttachedResume(job, file);
+    });
+
+    document.getElementById("sync-setup").addEventListener("click", () => {
+      document.getElementById("github-token").value = "";
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("sync-modal")).show();
+    });
+
+    document.getElementById("sync-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = document.getElementById("github-token").value.trim();
+      if (!value) return;
+      localStorage.setItem(TOKEN_KEY, value);
+      document.getElementById("github-token").value = "";
+      bootstrap.Modal.getInstance(document.getElementById("sync-modal")).hide();
+      publishedJson = "";
+      updateSyncNote();
+      attachLocalResumes().then(() => persist());
+    });
+
+    updateSyncNote();
+    loadSharedState();
   </script>
 </body>
 </html>
