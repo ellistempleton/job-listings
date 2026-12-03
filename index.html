@@ -472,38 +472,6 @@
       };
     }
 
-    function stable(value) {
-      if (Array.isArray(value)) return value.map(stable);
-      if (value && typeof value === "object") {
-        const sorted = {};
-        Object.keys(value).sort().forEach((key) => {
-          sorted[key] = stable(value[key]);
-        });
-        return sorted;
-      }
-      return value;
-    }
-
-    function statePayload() {
-      const applied = {};
-      Object.keys(appliedRecords).sort().forEach((key) => {
-        applied[key] = tidyApplied(appliedRecords[key]);
-      });
-      return stable({ choices: choices, applied: applied });
-    }
-
-    function stateBody() {
-      return JSON.stringify(statePayload(), null, 2) + "\n";
-    }
-
-    function canonical(data) {
-      const applied = {};
-      Object.keys(data.applied || {}).sort().forEach((key) => {
-        applied[key] = tidyApplied(data.applied[key]);
-      });
-      return JSON.stringify(stable({ choices: data.choices || {}, applied: applied }), null, 2) + "\n";
-    }
-
     function writeLocal() {
       const compact = {};
       Object.keys(appliedRecords).forEach((key) => {
@@ -515,42 +483,6 @@
 
     function persist() {
       writeLocal();
-    }
-
-    function mergeChoices(remoteChoices, localChoices) {
-      const merged = Object.assign({}, remoteChoices);
-      Object.keys(localChoices).forEach((key) => {
-        const localChoice = localChoices[key];
-        const remoteChoice = merged[key];
-        const localTime = localChoice && localChoice.at ? new Date(localChoice.at).getTime() : 0;
-        const remoteTime = remoteChoice && remoteChoice.at ? new Date(remoteChoice.at).getTime() : 0;
-        if (remoteChoice && localTime < remoteTime) return;
-        merged[key] = localChoice;
-      });
-      return merged;
-    }
-
-    function mergeApplied(remoteApplied, localApplied) {
-      const merged = {};
-      Object.keys(remoteApplied).forEach((key) => {
-        merged[key] = tidyApplied(remoteApplied[key]);
-      });
-      Object.keys(localApplied).forEach((key) => {
-        const remoteRecord = merged[key] || {};
-        const localRecord = localApplied[key] || {};
-        const localTime = Date.parse(localRecord.savedAt || "") || 0;
-        const remoteTime = Date.parse(remoteRecord.savedAt || "") || 0;
-        const newer = localTime >= remoteTime ? localRecord : remoteRecord;
-        const older = newer === localRecord ? remoteRecord : localRecord;
-        merged[key] = tidyApplied({
-          appliedOn: newer.appliedOn || older.appliedOn,
-          resumeName: newer.resumeName || older.resumeName,
-          resumePath: newer.resumePath || older.resumePath,
-          resumeUploaded: newer.resumeUploaded || older.resumeUploaded,
-          savedAt: newer.savedAt || older.savedAt
-        });
-      });
-      return merged;
     }
 
     function resumeDb() {
@@ -581,29 +513,8 @@
       });
     }
 
-    async function loadSharedState() {
-      let remote = null;
-      try {
-        const response = await fetch("state.json?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(8000) });
-        if (response.ok) remote = await response.json();
-      } catch (error) {
-        remote = null;
-      }
-      if (remote) {
-        choices = mergeChoices(remote.choices || {}, loadJson(STORE));
-        appliedRecords = mergeApplied(remote.applied || {}, loadJson(APPLIED_STORE));
-      }
-      persist();
-      render();
-    }
-
     async function openResume(job) {
-      const record = appliedRecords[job.apply] || {};
-      let file = await loadResume(job.apply);
-      if (!file && record.resumePath) {
-        const response = await fetch(record.resumePath + "?t=" + Date.now(), { cache: "no-store" });
-        if (response.ok) file = await response.blob();
-      }
+      const file = await loadResume(job.apply);
       if (!file) return;
       const url = URL.createObjectURL(file);
       window.open(url, "_blank", "noopener");
@@ -1025,7 +936,7 @@
       await saveAttachedResume(job, file);
     });
 
-    loadSharedState();
+    render();
   </script>
 </body>
 </html>
