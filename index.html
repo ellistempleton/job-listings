@@ -31,6 +31,14 @@
       align-items: flex-start;
       gap: 1rem;
     }
+    @media (max-width: 767.98px) {
+      .listing.list-group-item { padding: 1rem; }
+      .listing-main {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .listing-actions { width: 100%; flex-wrap: wrap; }
+    }
     .listing .eyebrow {
       line-height: 1;
       margin-bottom: 0.15rem;
